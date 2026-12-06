@@ -18,19 +18,27 @@ const POOL_DEBUT = 'abcdfglmprst';
 const alea = (s) => s[Math.floor(Math.random() * s.length)];
 
 // Nombre de lettres sur la carte (bleues + rouges) = nombre de cartes en jeu, de 1 à 5.
-function nouvelleCarte() {
-  const n = 1 + Math.floor(Math.random() * 5);
+// niveau des contraintes en plus (thème, première lettre, longueur) : 0 sans, 1 faible, 2 normale, 3 forte
+const FREQ_CONTRAINTES = [0, 0.25, 0.5, 0.8];
+function nouvelleCarte(niveau = 2) {
+  let n = 1 + Math.floor(Math.random() * 5);
+  // une contrainte en plus ? on la choisit, et on limite le nombre de lettres pour que la carte reste jouable
+  let contrainte = null;
+  if (Math.random() < (FREQ_CONTRAINTES[niveau] ?? 0.5)) {
+    const x = Math.random();
+    contrainte = x < 0.45 ? 'theme' : x < 0.8 ? 'debut' : 'min';
+    const max = contrainte === 'theme' ? 3 : 4;
+    if (n > max) n = 1 + Math.floor(Math.random() * max);
+  }
   const c = { n, oblig: [], interdites: [], theme: null, debut: null, min: 3, eclair: false };
   // rouges : 0 à 2 (au moins n-3 pour garder 3 bleues maximum), jamais toutes les lettres
   const rMin = Math.max(0, n - 3), rMax = Math.min(2, n - 1);
   const nbRouges = rMin + Math.floor(Math.random() * (rMax - rMin + 1));
   while (c.oblig.length < n - nbRouges) { const l = alea(POOL_OBLIG); if (!c.oblig.includes(l)) c.oblig.push(l); }
   while (c.interdites.length < nbRouges) { const l = alea(POOL_INTERDITE); if (!c.oblig.includes(l) && !c.interdites.includes(l)) c.interdites.push(l); }
-  // contraintes en plus seulement sur les cartes faciles (peu de lettres)
-  if (n <= 2 && Math.random() < 0.35) c.theme = alea(THEMES);
-  const r = Math.random();
-  if (n <= 3 && r < 0.15) { let l; do { l = alea(POOL_DEBUT); } while (c.interdites.includes(l)); c.debut = l; }
-  else if (n <= 2 && r < 0.3 && !c.theme) c.min = 7;
+  if (contrainte === 'theme') c.theme = alea(THEMES);
+  else if (contrainte === 'debut') { let l; do { l = alea(POOL_DEBUT); } while (c.interdites.includes(l)); c.debut = l; }
+  else if (contrainte === 'min') c.min = n >= 3 ? 6 : 7;
   c.eclair = Math.random() < 0.15;
   return c;
 }
@@ -54,12 +62,13 @@ function verifierMot(mot, c) {
 // affichage de la carte (écran animateur et téléphones)
 function carteHtml(c) {
   const L = (l, cl) => `<span class="lettre ${cl}">${l.toUpperCase()}</span>`;
-  const indices = (c.debut ? `<span class="indice">Commence par <b>${c.debut.toUpperCase()}</b></span>` : '')
-    + (c.min > 3 ? `<span class="indice">Au moins <b>${c.min}</b> lettres</span>` : '');
+  // contrainte en plus : grand bandeau violet au-dessus des lettres, impossible à rater
+  const contrainte = c.theme ? `🏷️ ${h(c.theme)}`
+    : c.debut ? `Commence par <b>${c.debut.toUpperCase()}</b>`
+      : c.min > 3 ? `Au moins <b>${c.min}</b> lettres` : '';
   return `<div class="vm-carte">
     <div class="carte-haut">${c.eclair ? '<span class="eclair">⚡ Éclair</span>' : ''}<span class="legende"><i class="bleue"></i> obligatoire${(c.interdites || []).length ? ' · <i class="rouge"></i> interdite' : ''}</span></div>
-    ${c.theme ? `<div class="theme">${h(c.theme)}</div>` : ''}
+    ${contrainte ? `<div class="contrainte">${contrainte}</div>` : ''}
     <div class="lettres">${c.oblig.map((l) => L(l, 'bleue')).join('')}${(c.interdites || []).map((l) => L(l, 'rouge')).join('')}</div>
-    ${indices ? `<div class="regles-carte">${indices}</div>` : ''}
   </div>`;
 }

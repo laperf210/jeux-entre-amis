@@ -12,7 +12,7 @@ const CLE = 'vitemot-partie', CLE_CONFIG = 'vitemot-config';
 const EN_LIGNE = 8, DECOMPTE = 3000;
 
 let partie = lire(CLE, null);
-let config = Object.assign({ manches: 15, duree: 30 }, lire(CLE_CONFIG, {}));
+let config = Object.assign({ manches: 15, duree: 30, contraintes: 2 }, lire(CLE_CONFIG, {}));
 let enConfig = !partie;
 const surServeur = !MODE_LOCAL && /^https?:$/.test(location.protocol);
 let vus = {}, info = null, serveurOk = null, enPause = false;
@@ -30,7 +30,7 @@ function nouvelleManche(compter = true) {
   const actifs = partie.joueurs.filter((j) => MODE_LOCAL || !j.tel || enLigne(j)).map((j) => j.id);
   if (!actifs.length) { alert('Aucun joueur connecté pour l\'instant.'); return; }
   if (compter) partie.numero++;
-  const carte = nouvelleCarte();
+  const carte = nouvelleCarte(partie.contraintes ?? 2);
   const duree = carte.eclair ? Math.max(8, Math.round(partie.duree / 2)) : partie.duree;
   const debut = maintenant() + DECOMPTE;
   partie.n++;
@@ -310,6 +310,7 @@ function rendreConfig() {
     <h3>Règles</h3>
     <div class="ligne"><label>🔁 Nombre de tours <select data-a="manches">${[5, 10, 15, 20, 30].map((n) => `<option value="${n}" ${n === c.manches ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
     <div class="ligne"><label>⏱ Temps par tour <select data-a="duree">${[[20, '20 s'], [30, '30 s'], [45, '45 s'], [60, '1 min']].map(([v, t]) => `<option value="${v}" ${v === c.duree ? 'selected' : ''}>${t}</option>`).join('')}</select></label> <span class="muted">(moitié pour les cartes ⚡ Éclair)</span></div>
+    <div class="ligne"><label>🎯 Contraintes en plus <select data-a="contraintes">${[[0, 'sans'], [1, 'faibles (1 carte sur 4)'], [2, 'normales (1 carte sur 2)'], [3, 'fortes (4 cartes sur 5)']].map(([v, t]) => `<option value="${v}" ${v === c.contraintes ? 'selected' : ''}>${t}</option>`).join('')}</select></label> <span class="muted">(un thème, « commence par… » ou un mot long)</span></div>
     ${partie && partie.joueurs.length ? '<label class="ligne"><input type="checkbox" id="garder" checked> Garder les joueurs de la partie en cours (cartes remises à zéro)</label>' : ''}
     <div class="boutons"><button class="btn principal gros" data-a="creer">▶ Commencer la partie</button>${partie ? '<button class="btn" data-a="retour">Revenir à la partie en cours</button>' : ''}</div>
   </div>`;
@@ -317,7 +318,7 @@ function rendreConfig() {
 function majConfig() { ecrire(CLE_CONFIG, config); rendreConfig(); }
 function creerPartie(garder = $('#garder')?.checked) {
   const joueurs = garder && partie ? partie.joueurs.map((j) => ({ ...j, cartes: 0 })) : [];
-  partie = { id: uid(), manches: config.manches, duree: config.duree, joueurs, n: 0, numero: 0, manche: null, historique: [], fini: false };
+  partie = { id: uid(), manches: config.manches, duree: config.duree, contraintes: config.contraintes, joueurs, n: 0, numero: 0, manche: null, historique: [], fini: false };
   enConfig = false;
   sauver();
 }
