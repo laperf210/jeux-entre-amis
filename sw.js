@@ -1,7 +1,7 @@
 'use strict';
 // Permet de jouer hors connexion une fois l'appli ouverte (mode un seul téléphone, GitHub Pages).
 // Réseau d'abord (pour avoir toujours la dernière version), cache si pas de réseau.
-const CACHE = 'jeux-v1';
+const CACHE = 'jeux-v2';
 const FICHIERS = [
   './', 'accueil.html', 'index.html', 'style.css', 'commun.js', 'icone.svg', 'app.webmanifest',
   'hote.html', 'hote.js', 'questions.js',
@@ -19,7 +19,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).pathname.includes('/api/')) return;
   e.respondWith(
-    fetch(req).then((r) => {
+    // no-cache : on redemande toujours au serveur si le fichier a changé (sinon le navigateur garde jusqu'à 10 min l'ancienne version)
+    fetch(req, { cache: 'no-cache' }).then((r) => {
       if (r.ok && new URL(req.url).origin === location.origin) { const copie = r.clone(); caches.open(CACHE).then((c) => c.put(req, copie)); }
       return r;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('accueil.html')))
