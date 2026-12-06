@@ -1,0 +1,86 @@
+QUIZ PARTY - mode d'emploi
+==========================
+
+1. Sur le PC : double-cliquer sur « Lancer le quiz.bat ».
+   L'écran animateur s'ouvre dans le navigateur (http://localhost:8770/).
+   (Première fois seulement, si les téléphones n'arrivent pas à se connecter :
+    clic droit sur « Autoriser les telephones (pare-feu, admin).bat »
+    > Exécuter en tant qu'administrateur.)
+
+2. Préparer la partie : chacun pour soi ou par équipes, catégories, règles.
+
+3. Les joueurs, sur le même Wi-Fi que le PC, scannent le QR code (bouton
+   « 📱 Rejoindre », à projeter) ou tapent l'adresse affichée (http://<IP du PC>:8770/j).
+   Astuce : « Ajouter à l'écran d'accueil » pour l'ouvrir comme une appli.
+
+4. Chaque manche, l'animateur choisit une catégorie et un type :
+   - ❓ Question : question à choix multiple sur les téléphones, chrono,
+     points automatiques pour les bonnes réponses ;
+   - 🔔 Buzzer : l'animateur pose la question à voix haute ou lance la musique
+     (blind test) ; le plus rapide buzze, l'animateur valide ✓ ou ✗
+     (en cas d'erreur, la main passe au suivant).
+
+5. Camembert : une part est gagnée quand on atteint l'objectif de points dans
+   une catégorie. Premier camembert complet = victoire.
+   Les points peuvent aussi être ajoutés / retirés à la main (bouton sous les scores),
+   et des joueurs sans téléphone peuvent être ajoutés.
+
+Ajouter des questions : bouton « ✏️ Questions perso », une ligne par question :
+   Catégorie ; Question ; Bonne réponse ; Mauvaise 1 ; Mauvaise 2 ; Mauvaise 3
+ou modifier le fichier questions.js.
+
+Sans le serveur (hote.html ouvert directement), les jeux passent en mode « un seul téléphone » (voir plus bas).
+
+
+PILE-POIL (deuxième jeu)
+========================
+Au lancement, le PC affiche le menu « À quoi on joue ? » : choisir Quiz Party ou Pile-Poil.
+Les joueurs utilisent la même adresse / le même QR code : leur téléphone suit le jeu ouvert sur le PC.
+(Un seul jeu à la fois : le dernier écran animateur ouvert prend la main.)
+
+Règles :
+- À tour de rôle, une équipe tire une carte : un début de phrase (« Rouge comme une… »).
+- Chaque joueur de l'équipe écrit la fin en secret sur son téléphone, sans se concerter.
+- Tout le monde a écrit la même chose : la carte rapporte 1, 2 ou 3 points dans la cagnotte du tour.
+  (Majuscules, accents, le/la/un et pluriels simples sont ignorés ; l'animateur peut corriger.)
+- L'équipe choisit : sécuriser la cagnotte, ou tenter une carte de plus… une erreur et la cagnotte est perdue.
+- Première équipe à l'objectif = victoire. Avec 1 seule équipe : tous ensemble, 3 vies.
+Les cartes sont dans pilepoil/cartes.js (facile d'en ajouter).
+
+
+VITE UN MOT ! (troisième jeu)
+=============================
+- Après un 3-2-1, une carte apparaît sur tous les écrans : lettres BLEUES obligatoires,
+  lettre ROUGE interdite, parfois un thème, une première lettre imposée ou un minimum de lettres.
+- Chacun tape au plus vite un mot qui respecte la carte (le téléphone vérifie les lettres ;
+  un mot déjà trouvé par un autre ne compte pas).
+- Quand tous ont trouvé sauf un, le dernier ramasse la pile (une carte par joueur).
+  Temps écoulé : ceux qui n'ont pas trouvé ramassent. Personne n'a trouvé : personne ne ramasse.
+- L'animateur peut refuser un mot inventé ou hors thème (✗) : son auteur ramasse à la place.
+- ⚡ Éclair = moitié du temps. Après la dernière carte, le moins de cartes ramassées gagne.
+Les cartes sont tirées au hasard (vitemot/cartes.js : thèmes et lettres modifiables).
+
+
+UN SEUL TÉLÉPHONE (sans PC) - et publication sur GitHub
+=======================================================
+Les trois jeux marchent aussi sur un seul téléphone qu'on se passe :
+- Quiz Party : la question et les choix s'affichent, chacun répond à voix haute,
+  on révèle puis on touche qui a trouvé (joueurs, ou équipes directement).
+- Pile-Poil : on ajoute les joueurs (répartis dans les équipes) ; à chaque carte,
+  « ✍️ Écrire » -> « Passe le téléphone à … » -> chacun écrit en secret.
+  Quand toute l'équipe a écrit, les réponses se révèlent. On peut aussi les dire à voix haute.
+- Vite un mot ! : téléphone au milieu de la table, le premier qui crie un mot valable
+  touche son nom.
+Ce mode s'active tout seul quand les pages ne viennent pas du serveur du PC
+(ex. GitHub Pages). Sur le serveur du PC : lien « Jouer avec un seul téléphone »
+sur le menu, ou ajouter ?local à l'adresse.
+
+Publier sur GitHub Pages (gratuit) pour jouer depuis n'importe quel téléphone :
+1. Sur github.com : « New repository », par ex. « jeux-entre-amis », Public.
+2. « uploading an existing file » : glisser TOUT le contenu du dossier quiz
+   (fichiers + dossiers pilepoil et vitemot), puis « Commit changes ».
+3. Settings > Pages > Source : « Deploy from a branch », branche main, dossier / (root) > Save.
+4. Une minute après, le jeu est à l'adresse https://<ton-pseudo>.github.io/jeux-entre-amis/
+   Sur le téléphone : ouvrir l'adresse, puis « Ajouter à l'écran d'accueil ».
+Pour une mise à jour : re-déposer les fichiers modifiés de la même façon.
+(Ne dépose que le dossier quiz : rien d'autre du dossier Compteur, notamment pas les photos.)

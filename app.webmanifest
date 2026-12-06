@@ -1,0 +1,12 @@
+{
+  "name": "Jeux entre amis",
+  "short_name": "Jeux",
+  "description": "Quiz Party, Pile-Poil et Vite un mot ! sur un seul téléphone.",
+  "start_url": "accueil.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12131f",
+  "theme_color": "#12131f",
+  "lang": "fr",
+  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

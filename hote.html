@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz Party – Animateur</title>
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="hote">
+  <header class="barre">
+    <div class="logo">🎉 Quiz Party <small>animateur</small></div>
+    <div id="statut" class="statut"></div>
+    <div class="actions">
+      <a class="btn" href="accueil.html">🏠 Jeux</a>
+      <button id="b-rejoindre" class="btn" data-serveur>📱 Rejoindre</button>
+      <button id="b-perso" class="btn">✏️ Questions perso</button>
+      <button id="b-nouvelle" class="btn">🆕 Nouvelle partie</button>
+    </div>
+  </header>
+  <div id="pause" class="pause" hidden>Un autre jeu est ouvert sur ce PC : les téléphones le suivent. <button class="btn principal" id="b-reprendre">Reprendre Quiz Party ici</button></div>
+  <main>
+    <section id="ecran-config" hidden></section>
+    <section id="ecran-partie" hidden>
+      <div class="grille">
+        <div>
+          <div id="victoire"></div>
+          <div class="carte" id="manche"></div>
+          <div class="carte">
+            <h2>Lancer une manche</h2>
+            <input id="libelle" class="champ" maxlength="140" placeholder="Question posée à voix haute (facultatif, affichée avec le buzzer) — ex. « Qui chante ce titre ? »">
+            <div id="tuiles" class="tuiles"></div>
+          </div>
+          <div class="carte"><h2>Scores</h2><div id="scores"></div></div>
+        </div>
+        <div>
+          <div class="carte" id="rejoindre" data-serveur></div>
+          <div class="carte" id="carte-joueurs">
+            <h2>Joueurs <span id="nb-joueurs" class="muted"></span></h2>
+            <div id="joueurs"></div>
+            <form id="f-ajout" class="ligne">
+              <input id="ajout-nom" class="champ" maxlength="24" placeholder="Joueur sans téléphone">
+              <button class="btn">Ajouter</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="modale" class="modale" hidden><div class="boite"></div></div>
+
+  <script src="commun.js"></script>
+  <script src="questions.js"></script>
+  <!-- QR code (facultatif : nécessite Internet sur le PC, sinon seule l'adresse s'affiche) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="hote.js" defer></script>
+</body>
+</html>

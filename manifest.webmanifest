@@ -1,0 +1,10 @@
+{
+  "name": "Quiz Party",
+  "short_name": "Quiz Party",
+  "start_url": "/j",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12131f",
+  "theme_color": "#12131f",
+  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

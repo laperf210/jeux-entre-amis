@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12131f">
+  <title>Jeux entre amis</title>
+  <link rel="icon" href="icone.svg">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script src="commun.js"></script>
+  <style>
+    .jeux { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 900px; margin: 24px auto; }
+    .jeu { display: block; text-decoration: none; color: inherit; background: var(--carte); border: 2px solid var(--bord); border-radius: 18px; padding: 22px; transition: transform .15s, border-color .15s; }
+    .jeu:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .jeu img { width: 64px; height: 64px; }
+    .jeu h2 { font-size: 1.5rem; margin: 10px 0 6px; }
+    .info-mode { max-width: 900px; margin: 0 auto; }
+    .mode-local .serveur-seul, html:not(.mode-local) .local-seul { display: none; }
+  </style>
+</head>
+<body>
+  <header class="barre"><div class="logo">🎲 Jeux entre amis <small class="serveur-seul">animateur</small></div></header>
+  <main>
+    <h1 class="centre" style="margin-top:16px">À quoi on joue ?</h1>
+    <div class="jeux">
+      <a class="jeu" href="hote.html"><img src="icone.svg" alt=""><h2>Quiz Party</h2><p class="muted">Questions par catégories, buzzer et blind test, camembert à compléter. Chacun pour soi ou en équipes.</p></a>
+      <a class="jeu" href="pilepoil/hote.html"><img src="pilepoil/icone.svg" alt=""><h2>Pile-Poil</h2><p class="muted">Complétez la phrase avec le même mot que vos coéquipiers… sans vous concerter ! Sécurisez ou risquez la cagnotte.</p></a>
+      <a class="jeu" href="vitemot/hote.html"><img src="vitemot/icone.svg" alt=""><h2>Vite un mot !</h2><p class="muted">Trouvez le plus vite un mot avec les lettres bleues, sans la rouge. Le dernier ramasse les cartes : le moins de cartes gagne !</p></a>
+    </div>
+    <div class="info-mode centre">
+      <p class="muted serveur-seul">Les joueurs rejoignent toujours à la même adresse : leur téléphone suit le jeu ouvert ici.<br>
+        Pas de PC ? <a href="accueil.html?local">📱 Jouer avec un seul téléphone</a></p>
+      <p class="muted local-seul">📱 Un seul téléphone pour tout le monde : on se le passe ou on le pose au milieu de la table.<br>
+        Astuce : « Ajouter à l'écran d'accueil » pour l'avoir comme une appli, même hors connexion.</p>
+    </div>
+  </main>
+  <script>
+    if (MODE_LOCAL && location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  </script>
+</body>
+</html>
