@@ -3,7 +3,7 @@
    Vite un mot ! - écran animateur
    À chaque manche, une carte de contraintes apparaît sur tous les écrans
    (après 3-2-1). Chacun tape au plus vite un mot qui la respecte.
-   Le dernier à trouver ramasse la pile (une carte par joueur) ; un mot refusé
+   Le dernier à trouver ramasse la pile (autant de cartes que de lettres sur la carte) ; un mot refusé
    par l'animateur (inventé, hors thème) fait ramasser son auteur.
    À la fin, celui qui a ramassé le moins de cartes gagne.
    ========================================================================= */
@@ -35,7 +35,7 @@ function nouvelleManche(compter = true) {
   const debut = maintenant() + DECOMPTE;
   partie.n++;
   partie.manche = { n: partie.n, numero: partie.numero, carte, phase: 'decompte', debut, duree, fin: debut + duree * 1000,
-    actifs, pile: actifs.length, trouves: [], refuses: [], timeout: false };
+    actifs, pile: nbLettres(carte), trouves: [], refuses: [], timeout: false };
   sauver();
 }
 const valides = (m) => m.trouves.filter((t) => !m.refuses.includes(t.pid));
@@ -52,7 +52,7 @@ function verifierFin() {
   if (m.phase === 'decompte' && maintenant() >= m.debut) { m.phase = 'jeu'; sauver(); return; }
   if (m.phase !== 'jeu') return;
   const nb = valides(m).length;
-  const temps = maintenant() >= m.fin;
+  const temps = !m.pause && maintenant() >= m.fin;
   if (m.refuses.length || (m.actifs.length >= 2 && nb >= m.actifs.length - 1) || (m.actifs.length === 1 && nb === 1) || temps) {
     m.phase = 'fin';
     m.timeout = temps && !m.refuses.length && nb < m.actifs.length - 1;
@@ -98,12 +98,12 @@ function basculer(pid) {
   trouveOral(pid);
 }
 const croix = (pid) => { const m = partie.manche; if (m && m.refuses.includes(pid)) accepter(pid); else refuser(pid); };
-// arrêter le chrono tout de suite : ceux qui n'ont pas trouvé ramassent
-function arreter() {
+// pause du chrono : on note l'heure de la pause ; à la reprise, la fin est repoussée d'autant
+function pause() {
   const m = partie.manche;
   if (!m || m.phase !== 'jeu') return;
-  m.fin = maintenant();
-  verifierFin();
+  if (m.pause) { m.fin += maintenant() - m.pause; m.pause = null; } else m.pause = maintenant();
+  sauver();
 }
 function htmlSuivi(m) {
   const ok = new Set(m.trouves.map((t) => t.pid));
@@ -144,7 +144,7 @@ function etatPublic() {
   const m = partie.manche;
   let pm = null;
   if (m) {
-    pm = { n: m.n, numero: m.numero, phase: m.phase, debut: m.debut, fin: m.fin, duree: m.duree, actifs: m.actifs, pile: m.pile,
+    pm = { n: m.n, numero: m.numero, phase: m.phase, debut: m.debut, fin: m.fin, pause: m.pause || null, duree: m.duree, actifs: m.actifs, pile: m.pile,
       trouves: m.trouves.map(({ pid, mot }) => ({ pid, mot })), refuses: m.refuses };
     if (m.phase !== 'decompte') pm.carte = m.carte;  // la carte n'est montrée qu'après le 3-2-1
     if (m.phase === 'fin') { pm.perdants = perdants(m); pm.timeout = m.timeout; }
@@ -239,10 +239,10 @@ function htmlJeu() {
   }
   const m = partie.manche;
   if (!m) {
-    return `<div class="vide"><div class="gros-ico">⚡</div><h2>${partie.manches} cartes à jouer</h2><p>${MODE_LOCAL ? 'Posez le téléphone au milieu de la table et lancez la carte : le premier qui crie un mot valable touche son nom.' : 'Quand tout le monde a rejoint, lance la première carte : les lettres apparaissent sur tous les écrans après un 3-2-1.'}</p>
-      <div class="boutons centre"><button class="btn principal gros" data-a="suivante">▶ Première carte</button></div></div>`;
+    return `<div class="vide"><div class="gros-ico">⚡</div><h2>${partie.manches} tours à jouer</h2><p>${MODE_LOCAL ? 'Posez le téléphone au milieu de la table et lancez le premier tour : le premier qui crie un mot valable touche son nom.' : 'Quand tout le monde a rejoint, lance le premier tour : les lettres apparaissent sur tous les écrans après un 3-2-1.'}</p>
+      <div class="boutons centre"><button class="btn principal gros" data-a="suivante">▶ Premier tour</button></div></div>`;
   }
-  let s = `<div class="tour"><span class="pastille" style="--c:#5f3dc4">Carte ${m.numero} / ${partie.manches}</span><span class="pile">Pile en jeu : ${m.pile} carte${m.pile > 1 ? 's' : ''}</span>${m.phase === 'jeu' ? '<span id="chrono" class="chrono"></span>' : ''}</div>`;
+  let s = `<div class="tour"><span class="pastille" style="--c:#5f3dc4">Tour ${m.numero} / ${partie.manches}</span><span class="pile">🃏 En jeu : <b>${m.pile} carte${m.pile > 1 ? 's' : ''}</b></span>${m.phase === 'jeu' ? '<span id="chrono" class="chrono"></span>' : ''}</div>`;
   if (m.phase === 'decompte') return s + '<div class="decompte" id="decompte">3</div>';
   s += carteHtml(m.carte);
   if (m.phase === 'jeu') {
@@ -254,7 +254,7 @@ function htmlJeu() {
       const attente = m.actifs.filter((p) => !m.trouves.some((t) => t.pid === p) && !m.refuses.includes(p));
       s += `<p class="muted">Cherchent encore : ${attente.map((p) => { const j = joueur(p); return j && !j.tel ? `<button class="btn" data-a="oral" data-pid="${p}">✓ ${h(j.nom)} a trouvé</button>` : h(nomJ(p)); }).join(' · ') || '—'}</p>`;
     }
-    s += '<div class="boutons"><button class="btn rouge" data-a="arreter">⏹ Arrêter le chrono</button><button class="btn" data-a="passer">⏭ Carte trop dure : en changer</button></div>';
+    s += `<div class="boutons">${m.pause ? '<button class="btn vert" data-a="pause">▶ Reprendre le chrono</button>' : '<button class="btn" data-a="pause">⏸ Pause</button>'}<button class="btn" data-a="passer">⏭ Carte trop dure : en changer</button></div>`;
     return s;
   }
   // fin de manche
@@ -264,7 +264,7 @@ function htmlJeu() {
     ? `<div class="ramasse">🃏 ${perd.map((p) => h(nomJ(p))).join(', ')} ramasse${perd.length > 1 ? 'nt' : ''} ${m.pile} carte${m.pile > 1 ? 's' : ''}${m.refuses.length ? ' (mot refusé)' : m.timeout ? ' (temps écoulé)' : ''} !</div>`
     : `<div class="ramasse personne">${m.trouves.length ? '👍 Personne ne ramasse' : '🤷 Carte impossible : personne ne ramasse'}</div>`;
   s += `<p class="encore">${MODE_LOCAL ? 'Une erreur ? Touche un nom ou une ✗ pour corriger avant de passer à la suite.' : 'Un mot inventé ou hors thème ? Touche ✗ : son auteur ramasse à la place.'}</p>
-    <div class="boutons centre"><button class="btn principal gros" data-a="suivante">${m.numero >= partie.manches ? '🏁 Voir les résultats' : '▶ Carte suivante'}</button></div>`;
+    <div class="boutons centre"><button class="btn principal gros" data-a="suivante">${m.numero >= partie.manches ? '🏁 Voir les résultats' : '▶ Tour suivant'}</button></div>`;
   return s;
 }
 
@@ -308,8 +308,8 @@ function rendreConfig() {
     <h1>⚡ Vite un mot !</h1>
     <p>Une carte apparaît : trouvez <b>au plus vite</b> un mot avec les lettres <b style="color:#4dabf7">bleues</b>, sans la lettre <b style="color:#ff6b6b">rouge</b> (et parfois un thème). Le dernier à trouver ramasse la pile. À la fin, <b>le moins de cartes gagne</b> !</p>
     <h3>Règles</h3>
-    <div class="ligne"><label>🃏 Nombre de cartes <select data-a="manches">${[5, 10, 15, 20, 30].map((n) => `<option value="${n}" ${n === c.manches ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
-    <div class="ligne"><label>⏱ Temps par carte <select data-a="duree">${[[20, '20 s'], [30, '30 s'], [45, '45 s'], [60, '1 min']].map(([v, t]) => `<option value="${v}" ${v === c.duree ? 'selected' : ''}>${t}</option>`).join('')}</select></label> <span class="muted">(moitié pour les cartes ⚡ Éclair)</span></div>
+    <div class="ligne"><label>🔁 Nombre de tours <select data-a="manches">${[5, 10, 15, 20, 30].map((n) => `<option value="${n}" ${n === c.manches ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    <div class="ligne"><label>⏱ Temps par tour <select data-a="duree">${[[20, '20 s'], [30, '30 s'], [45, '45 s'], [60, '1 min']].map(([v, t]) => `<option value="${v}" ${v === c.duree ? 'selected' : ''}>${t}</option>`).join('')}</select></label> <span class="muted">(moitié pour les cartes ⚡ Éclair)</span></div>
     ${partie && partie.joueurs.length ? '<label class="ligne"><input type="checkbox" id="garder" checked> Garder les joueurs de la partie en cours (cartes remises à zéro)</label>' : ''}
     <div class="boutons"><button class="btn principal gros" data-a="creer">▶ Commencer la partie</button>${partie ? '<button class="btn" data-a="retour">Revenir à la partie en cours</button>' : ''}</div>
   </div>`;
@@ -342,9 +342,9 @@ function modaleRegles() {
     <li>Après un 3-2-1, une carte apparaît sur tous les écrans en même temps.</li>
     <li>Trouve <b>au plus vite</b> un mot qui contient les lettres <b>bleues</b> et pas la lettre <b>rouge</b>. Parfois s'ajoutent un thème, une première lettre imposée ou une longueur minimale.</li>
     <li>Le téléphone vérifie les lettres. Un mot déjà trouvé par un autre joueur ne compte pas : cherche-en un autre !</li>
-    <li>Quand tout le monde a trouvé sauf un, <b>le dernier ramasse la pile</b> (une carte par joueur). Temps écoulé : tous ceux qui n'ont pas trouvé ramassent.</li>
+    <li>Quand tout le monde a trouvé sauf un, <b>le dernier ramasse la pile</b> : autant de cartes que de lettres bleues et rouges sur la carte, de 1 à 5 (1 carte = 1 point de pénalité). Temps écoulé : tous ceux qui n'ont pas trouvé ramassent.</li>
     <li>L'animateur peut refuser un mot inventé ou hors thème : son auteur ramasse à la place.</li>
-    <li>Après la dernière carte, <b>celui qui a ramassé le moins de cartes gagne</b>.</li>
+    <li>Après le dernier tour, <b>celui qui a ramassé le moins de cartes gagne</b>.</li>
   </ol><p class="muted">⚡ Éclair : moitié moins de temps. Si personne ne trouve, personne ne ramasse.</p>`);
 }
 
@@ -359,7 +359,7 @@ const actions = {
   oral: (b) => trouveOral(b.dataset.pid),
   basculer: (b) => basculer(b.dataset.pid),
   croix: (b) => croix(b.dataset.pid),
-  arreter,
+  pause,
   rejouer: () => creerPartie(true),
   retirer: (b) => { const j = joueur(b.dataset.pid); if (j && confirm(`Retirer ${j.nom} de la partie ?`)) { partie.joueurs = partie.joueurs.filter((x) => x !== j); sauver(); } },
   fermer: fermerModale,
@@ -394,9 +394,9 @@ function tick() {
   if (!m) return;
   if (m.phase === 'decompte') { const d = $('#decompte'); if (d) d.textContent = Math.max(1, Math.ceil((m.debut - maintenant()) / 1000)); }
   if (m.phase === 'jeu') {
-    const reste = Math.max(0, m.fin - maintenant());
+    const reste = Math.max(0, m.fin - (m.pause || maintenant()));
     const c = $('#chrono'), b = $('#barre-temps');
-    if (c) c.textContent = Math.ceil(reste / 1000) + ' s';
+    if (c) c.textContent = (m.pause ? '⏸ ' : '') + Math.ceil(reste / 1000) + ' s';
     if (b) b.style.width = (100 * reste) / (m.duree * 1000) + '%';
   }
   verifierFin();

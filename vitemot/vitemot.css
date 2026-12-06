@@ -3,19 +3,21 @@
 .boutons.centre { justify-content: center; }
 .regles li { margin-bottom: 6px; }
 .saisie { display: grid; gap: 10px; }
-.vm-carte { position: relative; background: #fff; color: #1a1a1a; border-radius: 20px; padding: 22px 16px 16px; margin: 18px 0; text-align: center; box-shadow: 0 8px 0 #c9c9c9; }
+.vm-carte { position: relative; background: #fff; color: #1a1a1a; border-radius: 20px; padding: 12px 16px 18px; margin: 18px 0; text-align: center; box-shadow: 0 8px 0 #c9c9c9; }
 .vm-carte .theme { font-size: clamp(1.2rem, 3vw, 2rem); font-weight: 900; margin-bottom: 12px; color: #5f3dc4; }
 .vm-carte .lettres { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 .lettre { display: inline-grid; place-items: center; width: clamp(64px, 12vw, 120px); aspect-ratio: 1; border-radius: 18px; font-size: clamp(2.4rem, 7vw, 4.5rem); font-weight: 900; color: #fff; }
 .lettre.bleue { background: #1971c2; }
 .lettre.rouge { background: #e03131; position: relative; }
 .lettre.rouge::after { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: 8%; background: #fff; transform: rotate(-35deg); border-radius: 9px; }
-.regles-carte { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; margin-top: 14px; font-size: 1.1rem; }
-.regles-carte b { color: #5f3dc4; font-size: 1.3rem; }
-.regles-carte .legende { width: 100%; color: #868e96; font-size: .85rem; }
+.regles-carte { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+.indice { display: inline-flex; align-items: center; gap: 10px; border: 4px solid #5f3dc4; background: #f3f0ff; color: #3b2a85; border-radius: 16px; padding: 8px 18px; font-size: clamp(1.1rem, 3vw, 1.5rem); font-weight: 800; }
+.indice b { display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; padding: 0 .2em; border-radius: 10px; background: #5f3dc4; color: #fff; font-size: 1.4em; font-weight: 900; }
+.carte-haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin-bottom: 12px; }
+.carte-haut .legende { color: #868e96; font-size: .9rem; }
 .legende i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
 .legende i.bleue { background: #1971c2; } .legende i.rouge { background: #e03131; }
-.eclair { position: absolute; top: 10px; left: 12px; background: #ffd43b; border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: .9rem; }
+.eclair { background: #ffd43b; border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: .9rem; }
 .decompte { font-size: clamp(5rem, 20vw, 11rem); font-weight: 900; text-align: center; color: var(--accent); line-height: 1.1; margin: 20px 0; }
 .mots { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
 .mots li { display: flex; align-items: center; gap: 10px; background: var(--carte2); border-radius: 12px; padding: 10px 14px; font-size: 1.15rem; }

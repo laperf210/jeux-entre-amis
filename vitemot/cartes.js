@@ -17,21 +17,24 @@ const POOL_INTERDITE = 'aeiouurslntmcpd';
 const POOL_DEBUT = 'abcdfglmprst';
 const alea = (s) => s[Math.floor(Math.random() * s.length)];
 
+// Nombre de lettres sur la carte (bleues + rouges) = nombre de cartes en jeu, de 1 à 5.
 function nouvelleCarte() {
-  const c = { oblig: [], interdite: null, theme: null, debut: null, min: 3, eclair: false };
-  const nbOblig = Math.random() < 0.55 ? 2 : 1;
-  while (c.oblig.length < nbOblig) { const l = alea(POOL_OBLIG); if (!c.oblig.includes(l)) c.oblig.push(l); }
-  if (Math.random() < 0.35) c.theme = alea(THEMES);
-  if (Math.random() < (c.theme ? 0.35 : 0.6)) {
-    let l; do { l = alea(POOL_INTERDITE); } while (c.oblig.includes(l));
-    c.interdite = l;
-  }
+  const n = 1 + Math.floor(Math.random() * 5);
+  const c = { n, oblig: [], interdites: [], theme: null, debut: null, min: 3, eclair: false };
+  // rouges : 0 à 2 (au moins n-3 pour garder 3 bleues maximum), jamais toutes les lettres
+  const rMin = Math.max(0, n - 3), rMax = Math.min(2, n - 1);
+  const nbRouges = rMin + Math.floor(Math.random() * (rMax - rMin + 1));
+  while (c.oblig.length < n - nbRouges) { const l = alea(POOL_OBLIG); if (!c.oblig.includes(l)) c.oblig.push(l); }
+  while (c.interdites.length < nbRouges) { const l = alea(POOL_INTERDITE); if (!c.oblig.includes(l) && !c.interdites.includes(l)) c.interdites.push(l); }
+  // contraintes en plus seulement sur les cartes faciles (peu de lettres)
+  if (n <= 2 && Math.random() < 0.35) c.theme = alea(THEMES);
   const r = Math.random();
-  if (r < 0.15) { let l; do { l = alea(POOL_DEBUT); } while (l === c.interdite); c.debut = l; }
-  else if (r < 0.3 && !c.theme) c.min = 7;
+  if (n <= 3 && r < 0.15) { let l; do { l = alea(POOL_DEBUT); } while (c.interdites.includes(l)); c.debut = l; }
+  else if (n <= 2 && r < 0.3 && !c.theme) c.min = 7;
   c.eclair = Math.random() < 0.15;
   return c;
 }
+const nbLettres = (c) => c.oblig.length + (c.interdites || []).length;
 
 // mot -> lettres minuscules sans accents (tirets et apostrophes acceptés mais ignorés)
 const lettresDe = (s) => sansAccent(s).replace(/[^a-z]/g, '');
@@ -43,7 +46,7 @@ function verifierMot(mot, c) {
   const m = lettresDe(brut);
   if (m.length < c.min) return c.min > 3 ? `Il faut au moins ${c.min} lettres` : 'Trop court';
   for (const l of c.oblig) if (!m.includes(l)) return `Il manque la lettre ${l.toUpperCase()}`;
-  if (c.interdite && m.includes(c.interdite)) return `La lettre ${c.interdite.toUpperCase()} est interdite !`;
+  for (const l of c.interdites || []) if (m.includes(l)) return `La lettre ${l.toUpperCase()} est interdite !`;
   if (c.debut && m[0] !== c.debut) return `Le mot doit commencer par ${c.debut.toUpperCase()}`;
   return null;
 }
@@ -51,10 +54,12 @@ function verifierMot(mot, c) {
 // affichage de la carte (écran animateur et téléphones)
 function carteHtml(c) {
   const L = (l, cl) => `<span class="lettre ${cl}">${l.toUpperCase()}</span>`;
-  return `<div class="vm-carte">${c.eclair ? '<span class="eclair">⚡ Éclair</span>' : ''}
+  const indices = (c.debut ? `<span class="indice">Commence par <b>${c.debut.toUpperCase()}</b></span>` : '')
+    + (c.min > 3 ? `<span class="indice">Au moins <b>${c.min}</b> lettres</span>` : '');
+  return `<div class="vm-carte">
+    <div class="carte-haut">${c.eclair ? '<span class="eclair">⚡ Éclair</span>' : ''}<span class="legende"><i class="bleue"></i> obligatoire${(c.interdites || []).length ? ' · <i class="rouge"></i> interdite' : ''}</span></div>
     ${c.theme ? `<div class="theme">${h(c.theme)}</div>` : ''}
-    <div class="lettres">${c.oblig.map((l) => L(l, 'bleue')).join('')}${c.interdite ? L(c.interdite, 'rouge') : ''}</div>
-    <div class="regles-carte">${c.debut ? `<span>Commence par <b>${c.debut.toUpperCase()}</b></span>` : ''}${c.min > 3 ? `<span>Au moins <b>${c.min}</b> lettres</span>` : ''}
-      <span class="legende"><i class="bleue"></i> obligatoire${c.interdite ? ' · <i class="rouge"></i> interdite' : ''}</span></div>
+    <div class="lettres">${c.oblig.map((l) => L(l, 'bleue')).join('')}${(c.interdites || []).map((l) => L(l, 'rouge')).join('')}</div>
+    ${indices ? `<div class="regles-carte">${indices}</div>` : ''}
   </div>`;
 }

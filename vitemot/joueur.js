@@ -74,7 +74,7 @@ function rendre() {
   }
   if (!m) { const html = `${tete}<div class="carte centre"><div class="gros-ico">⚡</div><p>Prépare tes doigts… la première carte arrive !</p></div>${scores}`; vue(html, html); return; }
   if (m.phase === 'decompte') {
-    vue('decompte' + m.n, `${tete}<div class="carte"><p class="centre muted">Carte ${m.numero} / ${etat.manches}</p><div class="decompte" id="decompte">3</div></div>`);
+    vue('decompte' + m.n, `${tete}<div class="carte"><p class="centre muted">Tour ${m.numero} / ${etat.manches}</p><div class="decompte" id="decompte">3</div></div>`);
     majChrono(); return;
   }
   const joue = m.actifs.includes(pid);
@@ -83,7 +83,7 @@ function rendre() {
 
   if (m.phase === 'jeu' && joue && !monTrouve && !refuse) {
     // écran de saisie : dessiné une fois par carte, seules les infos changent ensuite
-    if (vue('saisie' + m.n, `${tete}<div class="carte"><div class="tour"><span class="muted">Carte ${m.numero} / ${etat.manches}</span><span id="chrono" class="chrono"></span></div>${carteHtml(m.carte)}
+    if (vue('saisie' + m.n, `${tete}<div class="carte"><div class="tour"><span class="muted">Tour ${m.numero} / ${etat.manches}</span><span id="chrono" class="chrono"></span></div>${carteHtml(m.carte)}
       <div class="barre-temps"><i id="barre-temps"></i></div>
       <form id="f-mot" class="saisie"><input id="mot" class="champ" maxlength="30" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Ton mot…" required>
       <p id="erreur" class="erreur-mot"></p><button class="btn principal gros">Valider ⚡</button></form><div id="infos"></div></div>`)) {
@@ -103,7 +103,7 @@ function rendre() {
   }
 
   // tout le reste : affichage simple
-  let s = `${tete}<div class="carte"><div class="tour"><span class="muted">Carte ${m.numero} / ${etat.manches}</span>${m.phase === 'jeu' ? '<span id="chrono" class="chrono"></span>' : ''}</div>${carteHtml(m.carte)}`;
+  let s = `${tete}<div class="carte"><div class="tour"><span class="muted">Tour ${m.numero} / ${etat.manches}</span>${m.phase === 'jeu' ? '<span id="chrono" class="chrono"></span>' : ''}</div>${carteHtml(m.carte)}`;
   if (!joue) s += '<p class="muted centre">Tu joueras à la prochaine carte.</p>';
   else if (refuse) s += '<div class="ramasse">❌ Mot refusé par l\'animateur</div>';
   else if (monTrouve) { const r = m.trouves.indexOf(monTrouve) + 1; s += `<div class="trouve">✅ ${h(monTrouve.mot.toUpperCase())} — ${r}${r > 1 ? 'e' : 'er'} !</div>`; }
@@ -123,9 +123,9 @@ function majChrono() {
   if (!m) return;
   if (m.phase === 'decompte') { const d = $('#decompte'); if (d) d.textContent = Math.max(1, Math.ceil((m.debut - maintenant()) / 1000)); }
   if (m.phase !== 'jeu') return;
-  const reste = Math.max(0, m.fin - maintenant());
+  const reste = Math.max(0, m.fin - (m.pause || maintenant()));
   const c = $('#chrono'), b = $('#barre-temps');
-  if (c) c.textContent = Math.ceil(reste / 1000) + ' s';
+  if (c) c.textContent = (m.pause ? '⏸ ' : '') + Math.ceil(reste / 1000) + ' s';
   if (b) b.style.width = (100 * reste) / (m.duree * 1000) + '%';
 }
 
