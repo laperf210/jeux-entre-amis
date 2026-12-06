@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vite un mot ! – Animateur</title>
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="vitemot.css">
+</head>
+<body class="hote">
+  <header class="barre">
+    <div class="logo">⚡ Vite un mot ! <small>animateur</small></div>
+    <div id="statut" class="statut"></div>
+    <div class="actions">
+      <a class="btn" href="../accueil.html">🏠 Jeux</a>
+      <button id="b-rejoindre" class="btn" data-serveur>📱 Rejoindre</button>
+      <button id="b-regles" class="btn">📖 Règles</button>
+      <button id="b-nouvelle" class="btn">🆕 Nouvelle partie</button>
+    </div>
+  </header>
+  <div id="pause" class="pause" hidden>Un autre jeu est ouvert sur ce PC : les téléphones le suivent. <button class="btn principal" id="b-reprendre">Reprendre Vite un mot ! ici</button></div>
+  <main>
+    <section id="ecran-config" hidden></section>
+    <section id="ecran-partie" hidden>
+      <div class="grille">
+        <div>
+          <div id="victoire"></div>
+          <div class="carte" id="jeu"></div>
+        </div>
+        <div>
+          <div class="carte"><h2>Cartes ramassées <span class="muted">(le moins possible !)</span></h2><div id="scores"></div></div>
+          <div class="carte" id="rejoindre" data-serveur></div>
+          <div class="carte">
+            <h2>Joueurs <span id="nb-joueurs" class="muted"></span></h2>
+            <div id="joueurs"></div>
+            <form id="f-ajout" class="ligne">
+              <input id="ajout-nom" class="champ" maxlength="24" placeholder="Joueur sans téléphone">
+              <button class="btn">Ajouter</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="modale" class="modale" hidden><div class="boite"></div></div>
+
+  <script src="../commun.js"></script>
+  <script src="cartes.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="hote.js" defer></script>
+</body>
+</html>
