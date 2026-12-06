@@ -83,10 +83,34 @@ function accepter(pid) {
 // joueur sans téléphone : il crie son mot, l'animateur valide
 function trouveOral(pid) {
   const m = partie.manche;
-  if (!m || m.phase !== 'jeu' || m.trouves.some((t) => t.pid === pid)) return;
+  if (!m || !(m.phase === 'jeu' || (MODE_LOCAL && m.phase === 'fin')) || m.trouves.some((t) => t.pid === pid)) return;
   m.trouves.push({ pid, mot: MODE_LOCAL ? '✓' : '🗣 à l\'oral', norm: '' });
   sauver();
   verifierFin();
+}
+
+// un seul téléphone : un bouton par joueur, gris -> vert (a trouvé) -> gris ; ✗ rouge = s'est trompé, il ramasse
+function basculer(pid) {
+  const m = partie.manche;
+  if (!m || !['jeu', 'fin'].includes(m.phase)) return;
+  if (m.refuses.includes(pid)) { accepter(pid); return; }
+  if (m.trouves.some((t) => t.pid === pid)) { m.trouves = m.trouves.filter((t) => t.pid !== pid); sauver(); return; }
+  trouveOral(pid);
+}
+const croix = (pid) => { const m = partie.manche; if (m && m.refuses.includes(pid)) accepter(pid); else refuser(pid); };
+// arrêter le chrono tout de suite : ceux qui n'ont pas trouvé ramassent
+function arreter() {
+  const m = partie.manche;
+  if (!m || m.phase !== 'jeu') return;
+  m.fin = maintenant();
+  verifierFin();
+}
+function htmlSuivi(m) {
+  const ok = new Set(m.trouves.map((t) => t.pid));
+  return '<div class="suivi">' + m.actifs.filter(joueur).map((p) => {
+    const ref = m.refuses.includes(p), tr = ok.has(p);
+    return `<span class="suivi-j"><button class="btn ${ref ? 'rouge' : tr ? 'vert' : ''}" data-a="basculer" data-pid="${p}">${ref ? '✗ ' : tr ? '✓ ' : ''}${h(nomJ(p))}</button><button class="btn croix ${ref ? 'actif' : ''}" data-a="croix" data-pid="${p}" title="S'est trompé : il ramasse">✗</button></span>`;
+  }).join('') + '</div>';
 }
 
 /* ---------------- actions des téléphones ---------------- */
@@ -223,20 +247,23 @@ function htmlJeu() {
   s += carteHtml(m.carte);
   if (m.phase === 'jeu') {
     s += '<div class="barre-temps"><i id="barre-temps"></i></div>';
-    s += htmlMots(m, false);
-    const attente = m.actifs.filter((p) => !m.trouves.some((t) => t.pid === p) && !m.refuses.includes(p));
-    if (MODE_LOCAL) s += `<p>Qui a trouvé un mot ?</p><div class="qui">${attente.map((p) => `<button class="btn vert" data-a="oral" data-pid="${p}">✓ ${h(nomJ(p))}</button>`).join('') || '—'}</div>`;
-    else s += `<p class="muted">Cherchent encore : ${attente.map((p) => { const j = joueur(p); return j && !j.tel ? `<button class="btn" data-a="oral" data-pid="${p}">✓ ${h(j.nom)} a trouvé</button>` : h(nomJ(p)); }).join(' · ') || '—'}</p>`;
-    s += '<div class="boutons"><button class="btn" data-a="passer">⏭ Carte trop dure : en changer</button></div>';
+    if (MODE_LOCAL) {
+      s += `<p>Touche le nom de celui qui trouve un mot <span class="muted">(✗ s'il se trompe : il ramasse)</span></p>${htmlSuivi(m)}`;
+    } else {
+      s += htmlMots(m, false);
+      const attente = m.actifs.filter((p) => !m.trouves.some((t) => t.pid === p) && !m.refuses.includes(p));
+      s += `<p class="muted">Cherchent encore : ${attente.map((p) => { const j = joueur(p); return j && !j.tel ? `<button class="btn" data-a="oral" data-pid="${p}">✓ ${h(j.nom)} a trouvé</button>` : h(nomJ(p)); }).join(' · ') || '—'}</p>`;
+    }
+    s += '<div class="boutons"><button class="btn rouge" data-a="arreter">⏹ Arrêter le chrono</button><button class="btn" data-a="passer">⏭ Carte trop dure : en changer</button></div>';
     return s;
   }
   // fin de manche
   const perd = perdants(m);
-  s += htmlMots(m, true);
+  s += MODE_LOCAL ? htmlSuivi(m) : htmlMots(m, true);
   s += perd.length
     ? `<div class="ramasse">🃏 ${perd.map((p) => h(nomJ(p))).join(', ')} ramasse${perd.length > 1 ? 'nt' : ''} ${m.pile} carte${m.pile > 1 ? 's' : ''}${m.refuses.length ? ' (mot refusé)' : m.timeout ? ' (temps écoulé)' : ''} !</div>`
     : `<div class="ramasse personne">${m.trouves.length ? '👍 Personne ne ramasse' : '🤷 Carte impossible : personne ne ramasse'}</div>`;
-  s += `<p class="encore">Un mot inventé ou hors thème ? Touche ✗ : son auteur ramasse à la place.</p>
+  s += `<p class="encore">${MODE_LOCAL ? 'Une erreur ? Touche un nom ou une ✗ pour corriger avant de passer à la suite.' : 'Un mot inventé ou hors thème ? Touche ✗ : son auteur ramasse à la place.'}</p>
     <div class="boutons centre"><button class="btn principal gros" data-a="suivante">${m.numero >= partie.manches ? '🏁 Voir les résultats' : '▶ Carte suivante'}</button></div>`;
   return s;
 }
@@ -330,6 +357,9 @@ const actions = {
   refuser: (b) => refuser(b.dataset.pid),
   accepter: (b) => accepter(b.dataset.pid),
   oral: (b) => trouveOral(b.dataset.pid),
+  basculer: (b) => basculer(b.dataset.pid),
+  croix: (b) => croix(b.dataset.pid),
+  arreter,
   rejouer: () => creerPartie(true),
   retirer: (b) => { const j = joueur(b.dataset.pid); if (j && confirm(`Retirer ${j.nom} de la partie ?`)) { partie.joueurs = partie.joueurs.filter((x) => x !== j); sauver(); } },
   fermer: fermerModale,

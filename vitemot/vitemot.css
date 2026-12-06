@@ -36,3 +36,10 @@
 .saisie .champ { font-size: 1.5rem; padding: 16px; text-align: center; text-transform: uppercase; }
 .erreur-mot { color: var(--rouge); font-weight: 700; text-align: center; min-height: 1.4em; margin: 0; }
 .trouve { background: #2b8a3e; color: #fff; font-size: 1.3rem; font-weight: 800; text-align: center; padding: 18px; border-radius: var(--r); margin: 10px 0; }
+
+/* un seul téléphone : suivi des joueurs */
+.suivi { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.suivi-j { display: inline-flex; gap: 3px; }
+.suivi-j .btn { padding: 12px 16px; font-size: 1.05rem; }
+.suivi-j .btn.croix { padding: 12px 11px; color: #ff6b6b; }
+.suivi-j .btn.croix.actif { background: #e03131; border-color: #e03131; color: #fff; }
