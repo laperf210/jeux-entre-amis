@@ -1,0 +1,92 @@
+/* ===================== Flèches ===================== */
+body.fleches main { max-width: 640px; }
+
+/* ---------- accueil ---------- */
+.accueil-fl h1 { font-size: 2rem; margin: 6px 0 4px; letter-spacing: .02em; }
+.accueil-fl .deco { display: flex; justify-content: center; gap: 8px; margin: 4px 0 8px; }
+.accueil-fl .deco .tuile-fl { position: static; width: 46px; height: 46px; }
+.accueil-fl .btn.gros { margin: 10px 0 4px; }
+.total-et { margin: 8px 0 0; }
+.niveaux { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.niv { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px;
+  background: var(--carte2); border: 1px solid var(--bord); cursor: pointer; touch-action: manipulation; }
+.niv b { font-size: 1.2rem; }
+.niv small { font-size: .72rem; color: #5c5f77; letter-spacing: .05em; }
+.niv small.gagne { color: var(--accent); }
+.niv.courant { border-color: var(--accent); box-shadow: 0 0 0 2px #ffd43b40; }
+.niv.courant small { color: var(--accent); }
+.niv:hover { border-color: var(--doux); }
+
+/* ---------- barre de jeu ---------- */
+.hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.hud b { font-size: 1.15rem; }
+.coeurs { margin-left: auto; font-size: 1.5rem; letter-spacing: 2px; line-height: 1; }
+.coeurs .plein { color: #ff6b6b; text-shadow: 0 0 8px #ff6b6b66; }
+.coeurs .perdu { color: #3a3d5c; }
+.coeurs .perdu.vient { animation: coeur-perdu .5s ease-out; }
+@keyframes coeur-perdu { 0% { transform: scale(1.5); color: #ff6b6b; } 100% { transform: scale(1); } }
+.coeurs span { display: inline-block; }
+.outils { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.outils #reste { margin-left: auto; font-variant-numeric: tabular-nums; }
+.outils .btn:disabled { opacity: .45; cursor: default; }
+.rouge-c { color: #ff6b6b; }
+.regles li { margin-bottom: 6px; }
+
+/* ---------- plateau ---------- */
+.zone-plateau { position: relative; width: min(100%, 560px, max(280px, calc(100vh - 230px))); margin: 0 auto; }
+.plateau { --n: 4; position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 16px;
+  background: #0d0e19; border: 1px solid var(--bord); box-shadow: inset 0 0 30px #0008;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.case, .fl { position: absolute; width: calc(100% / var(--n)); height: calc(100% / var(--n)); }
+.case::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10%; height: 10%; min-width: 4px; min-height: 4px;
+  transform: translate(-50%, -50%); border-radius: 50%; background: #2a2d48; }
+.case.mur::after { display: none; }
+.case.mur i { position: absolute; inset: 5%; border-radius: 18%;
+  background: repeating-linear-gradient(135deg, #3d4166 0 10%, #33375a 10% 20%);
+  border: 2px solid #4a4f7a; box-shadow: inset 0 -4px 0 #0005; }
+.case.mur.heurte i { animation: heurte .35s ease-out; }
+
+.fl { padding: 0; margin: 0; border: 0; background: none; cursor: pointer; z-index: 1; will-change: transform; }
+.fl:focus { outline: none; }
+.fl:focus-visible .tuile-fl { outline: 3px solid #fff; outline-offset: 1px; }
+.tuile-fl { position: absolute; inset: 7%; display: grid; place-items: center; border-radius: 26%;
+  background: linear-gradient(155deg, var(--c1), var(--c2)); box-shadow: inset 0 -4px 0 #0003, 0 3px 6px #0006; }
+.tuile-fl svg { width: 70%; height: 70%; display: block; filter: drop-shadow(0 2px 0 #0003); }
+.d0 { --c1: #74c0fc; --c2: #1c7ed6; }
+.d1 { --c1: #ffc078; --c2: #f76707; }
+.d2 { --c1: #8ce99a; --c2: #2b8a3e; }
+.d3 { --c1: #e599f7; --c2: #ae3ec9; }
+.fl:active .tuile-fl { filter: brightness(1.15); }
+@media (hover: hover) { .fl:hover .tuile-fl { filter: brightness(1.12); } }
+
+/* l'obstacle heurté tremble */
+.fl.heurte .tuile-fl { animation: heurte .35s ease-out; }
+@keyframes heurte { 0% { transform: scale(1); } 30% { transform: scale(.88); filter: brightness(1.5); } 100% { transform: scale(1); } }
+
+/* indice : la flèche clignote */
+.fl.indice { z-index: 2; }
+.fl.indice .tuile-fl { animation: indice .5s ease-in-out 5 alternate; }
+@keyframes indice { from { box-shadow: 0 0 0 0 #fff0; transform: scale(1); } to { box-shadow: 0 0 0 4px #fff, 0 0 22px 6px var(--c1); transform: scale(1.1); } }
+
+/* ---------- fin de niveau ---------- */
+.fin { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; border-radius: 16px;
+  background: rgba(13, 14, 25, .78); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: 5; animation: apparait .3s ease-out; }
+@keyframes apparait { from { opacity: 0; } to { opacity: 1; } }
+.boite-fin { text-align: center; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--r); padding: 18px 16px; width: min(340px, 100%); }
+.boite-fin h2 { font-size: 1.3rem; margin: 6px 0 4px; }
+.boite-fin p { margin: 4px 0; }
+.boite-fin .boutons { justify-content: center; }
+.et-fin { font-size: 2.6rem; line-height: 1; letter-spacing: 4px; }
+.et-fin span { display: inline-block; color: #3a3d5c; }
+.et-fin span.gagne { color: var(--accent); text-shadow: 0 0 12px #ffd43b88; animation: etoile .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes etoile { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
+
+@media (max-width: 600px) {
+  .hud { gap: 8px; }
+  .hud .btn { padding: 6px 10px; font-size: .9rem; }
+  .outils .btn { padding: 8px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .et-fin span.gagne, .coeurs .perdu.vient { animation-duration: .01s; }
+}

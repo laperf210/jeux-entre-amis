@@ -1,7 +1,7 @@
 'use strict';
 // Permet de jouer hors connexion une fois l'appli ouverte (mode un seul téléphone, GitHub Pages).
 // Réseau d'abord (pour avoir toujours la dernière version), cache si pas de réseau.
-const CACHE = 'jeux-v3';
+const CACHE = 'jeux-v4';
 const FICHIERS = [
   './', 'accueil.html', 'index.html', 'style.css', 'commun.js', 'icone.svg', 'app.webmanifest',
   'hote.html', 'hote.js', 'questions.js',
@@ -12,6 +12,8 @@ const FICHIERS = [
   'justechiffre/hote.html', 'justechiffre/jeu.js', 'justechiffre/questions.js', 'justechiffre/icone.svg',
   'sansledire/hote.html', 'sansledire/jeu.js', 'sansledire/mots.js', 'sansledire/icone.svg',
   'unelettre/hote.html', 'unelettre/jeu.js', 'unelettre/icone.svg',
+  'empilo/hote.html', 'empilo/jeu.js', 'empilo/jeu.css', 'empilo/icone.svg',
+  'fleches/hote.html', 'fleches/jeu.js', 'fleches/jeu.css', 'fleches/icone.svg',
 ];
 
 self.addEventListener('install', (e) => {

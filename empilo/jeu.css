@@ -1,0 +1,44 @@
+/* ===================== Empilo ===================== */
+html, body { overscroll-behavior: none; }
+.empilo-page main { padding: 8px; max-width: 640px; }
+/* le mode télé ne sert à rien ici (pas de réponse secrète) */
+.empilo-page .barre .actions .btn[title^="Mode télé"] { display: none; }
+
+.jeu-empilo { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.zone { display: flex; gap: 8px; justify-content: center; align-items: flex-start; }
+.cadre { position: relative; flex: none; line-height: 0; border-radius: 10px; box-shadow: 0 0 0 2px var(--bord), 0 0 26px rgba(116, 143, 252, .28); touch-action: none; }
+#plateau { display: block; border-radius: 10px; touch-action: none; }
+
+.voile { position: absolute; inset: 0; border-radius: 10px; background: rgba(8, 9, 20, .82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px; text-align: center; line-height: 1.35; touch-action: manipulation; }
+.voile p { margin: 0; font-size: .92rem; }
+.voile .titre-jeu { font-size: 1.7rem; font-weight: 900; color: var(--accent); text-shadow: 0 2px 0 #0008; }
+.voile .score-fin { font-size: 2.4rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.voile .record-fin { color: var(--vert); font-weight: 800; font-size: 1.1rem; }
+.voile .astuce { font-size: .75rem; color: var(--doux); }
+
+.panneau { width: 92px; flex: none; display: flex; flex-direction: column; gap: 6px; }
+.case-info { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; padding: 4px 4px 5px; text-align: center; line-height: 1.2; }
+.case-info small { display: block; color: var(--doux); font-size: .66rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+.case-info b { font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.case-info canvas { display: block; margin: 2px auto 0; width: 76px; height: 52px; }
+.case-reserve { width: 100%; cursor: pointer; font: inherit; color: inherit; touch-action: manipulation; }
+.case-reserve.off canvas { opacity: .45; }
+.panneau .btn { padding: 8px 4px; font-size: .85rem; touch-action: manipulation; }
+
+.commandes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 560px; margin: 10px auto 0; padding-bottom: env(safe-area-inset-bottom); touch-action: none; }
+.commandes button { height: 62px; border-radius: 14px; border: 1px solid var(--bord); background: var(--carte2); color: var(--texte); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; touch-action: none; -webkit-user-select: none; user-select: none; }
+.commandes button span { font-size: 1.55rem; line-height: 1; }
+.commandes button small { font-size: .6rem; color: var(--doux); font-weight: 600; }
+.commandes button.appuye { background: #3b5bdb; border-color: #5c7cfa; transform: translateY(1px); }
+.commandes button[data-cmd="chute"] { background: #5f3dc4; border-color: #7950f2; }
+.commandes button[data-cmd="reserve"] { background: #2b5f4a; border-color: #2f9e44; }
+
+@media (max-width: 360px) {
+  .panneau { width: 80px; }
+  .case-info canvas { width: 66px; height: 46px; }
+  .commandes button { height: 56px; }
+  .commandes button small { display: none; }
+}
+@media (min-width: 700px) {
+  .commandes { max-width: 460px; }
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr" data-local>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12131f">
+  <title>Flèches</title>
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="jeu.css">
+</head>
+<body class="hote fleches">
+  <header class="barre">
+    <div class="logo">🏹 Flèches</div>
+    <div class="actions">
+      <a class="btn" href="../accueil.html">🏠 Jeux</a>
+      <button id="b-regles" class="btn">📖 Règles</button>
+    </div>
+  </header>
+  <main>
+    <section id="ecran-accueil" hidden></section>
+    <section id="ecran-jeu" hidden>
+      <div class="hud">
+        <button class="btn" data-a="niveaux" title="Liste des niveaux">◀ Niveaux</button>
+        <b id="titre-niveau"></b>
+        <span id="coeurs" class="coeurs" aria-label="Cœurs restants"></span>
+      </div>
+      <div class="zone-plateau">
+        <div id="plateau" class="plateau"></div>
+        <div id="fin" class="fin" hidden></div>
+      </div>
+      <div class="outils">
+        <button id="b-indice" class="btn" data-a="indice">💡 Indice</button>
+        <button class="btn" data-a="recommencer">🔄 Recommencer</button>
+        <span id="reste" class="muted"></span>
+      </div>
+    </section>
+  </main>
+  <div id="modale" class="modale" hidden><div class="boite"></div></div>
+
+  <script src="../commun.js"></script>
+  <script src="jeu.js"></script>
+</body>
+</html>

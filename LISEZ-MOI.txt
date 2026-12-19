@@ -106,3 +106,10 @@ MODE TÉLÉ (téléphone projeté sur la télé)
   secrètes sont masquées (●●●) pendant qu'on les tape (Pile-Poil, Comme tout le monde,
   Le Juste Chiffre). Pour Sans le dire, couper la recopie d'écran pendant qu'on fait deviner.
 - Penser au mode « Ne pas déranger » pour que les notifications n'apparaissent pas sur la télé.
+
+JEUX SOLO (1 joueur)
+- Empilo : des blocs de 1 à 5 cases tombent, complétez des lignes. Un bloc cadeau 🎁 effacé
+  dans une ligne efface aussi sa colonne. Boutons sous la grille, ou gestes (glisser = bouger,
+  toucher = tourner, glisser vers le bas = lâcher). Record gardé sur le téléphone.
+- Flèches : touchez les flèches pour les faire sortir de la grille ; si une autre flèche bloque,
+  on perd un cœur. Niveaux de plus en plus grands, murs à partir du niveau 12, 3 indices par niveau.

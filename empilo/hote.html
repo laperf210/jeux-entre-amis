@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr" data-local>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#12131f">
+  <title>Empilo</title>
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="jeu.css">
+</head>
+<body class="hote empilo-page">
+  <header class="barre">
+    <div class="logo">🎁 Empilo</div>
+    <div class="actions">
+      <a class="btn" href="../accueil.html">🏠 Jeux</a>
+      <button id="b-regles" class="btn">📖 Règles</button>
+    </div>
+  </header>
+  <main>
+    <div class="jeu-empilo" id="jeu">
+      <div class="zone" id="zone">
+        <div class="cadre">
+          <canvas id="plateau" aria-label="Grille de jeu"></canvas>
+          <div id="voile" class="voile" hidden></div>
+        </div>
+        <aside class="panneau">
+          <div class="case-info"><small>Suivante</small><canvas id="c-suivante"></canvas></div>
+          <button type="button" class="case-info case-reserve" id="case-reserve" title="Mettre la pièce en réserve (C)"><small>Réserve</small><canvas id="c-reserve"></canvas></button>
+          <div class="case-info"><small>Score</small><b id="v-score">0</b></div>
+          <div class="case-info"><small>Niveau</small><b id="v-niveau">1</b></div>
+          <div class="case-info"><small>Lignes</small><b id="v-lignes">0</b></div>
+          <div class="case-info"><small>Record</small><b id="v-record">0</b></div>
+          <button type="button" id="b-pause" class="btn">⏸ Pause</button>
+        </aside>
+      </div>
+      <div class="commandes">
+        <button type="button" data-cmd="gauche" aria-label="Gauche"><span>◀</span><small>Gauche</small></button>
+        <button type="button" data-cmd="droite" aria-label="Droite"><span>▶</span><small>Droite</small></button>
+        <button type="button" data-cmd="tourner" aria-label="Tourner"><span>⟳</span><small>Tourner</small></button>
+        <button type="button" data-cmd="bas" aria-label="Descendre"><span>▼</span><small>Descendre</small></button>
+        <button type="button" data-cmd="chute" aria-label="Chute directe"><span>⤓</span><small>Chute</small></button>
+        <button type="button" data-cmd="reserve" aria-label="Réserve"><span>⇄</span><small>Réserve</small></button>
+      </div>
+    </div>
+  </main>
+
+  <div id="modale" class="modale" hidden>
+    <div class="boite">
+      <button class="mini fermer" id="b-fermer" title="Fermer">✕</button>
+      <h2>📖 Règles d'Empilo</h2>
+      <p>Des pièces de 1 à 5 cases tombent dans le puits. Place-les pour remplir des lignes entières : une ligne complète disparaît. Si les pièces débordent en haut, la partie est finie.</p>
+      <ul>
+        <li>Plusieurs lignes d'un coup rapportent plus : 100, 300 puis 600 points, multipliés par le niveau.</li>
+        <li>Toutes les 10 lignes, le niveau monte : ça tombe plus vite et les grosses pièces arrivent plus souvent.</li>
+        <li>🎁 <b>Bloc cadeau</b> : s'il disparaît dans une ligne, toute sa colonne est effacée aussi (bonus de points).</li>
+        <li><b>Réserve</b> : mets la pièce de côté pour plus tard (une fois par pièce).</li>
+        <li>✨ Grille entièrement vidée : +1000 × niveau.</li>
+      </ul>
+      <h3>Sur téléphone</h3>
+      <p>Glisse le doigt à gauche ou à droite sur la grille pour déplacer, touche la grille pour tourner, glisse vers le bas pour faire tomber la pièce d'un coup. Ou utilise les gros boutons sous la grille.</p>
+      <h3>Au clavier</h3>
+      <p>← → déplacer · ↑ tourner · ↓ descendre · Espace chute directe · C réserve · P pause</p>
+    </div>
+  </div>
+
+  <script src="../commun.js"></script>
+  <script src="jeu.js"></script>
+</body>
+</html>
