@@ -294,6 +294,7 @@ function majStatut() {
 }
 
 function htmlManche() {
+  if (MODE_LOCAL) return htmlLocal();
   const m = partie.manche;
   if (!m) return `<div class="vide"><div class="gros-ico">🎯</div><p>Choisis une catégorie ci-dessous pour lancer ${partie.n ? 'la manche suivante' : 'la première manche'}.</p></div>`;
   const c = catDe(m.cat);
@@ -304,13 +305,7 @@ function htmlManche() {
     s += `<p class="question">${h(m.texte)}</p>`;
     if (m.fin && !rev) s += '<div class="barre-temps"><i id="barre-temps"></i></div>';
     s += '<div class="choix">' + m.choix.map((t, i) => `<div class="choix-l lettre-${i} ${rev ? (i === m.bonne ? 'juste' : 'terne') : ''}"><b>${'ABCD'[i]}</b><span>${h(t)}</span>${rev && !MODE_LOCAL ? `<em>${nb[i]}</em>` : ''}</div>`).join('') + '</div>';
-    if (MODE_LOCAL) {
-      s += rev
-        ? `<p>Qui a trouvé ? <span class="muted">(touche pour donner / retirer le point)</span></p>${htmlQui(m, 'qui')}
-          <div class="boutons"><button class="btn" data-a="annuler">↩ Annuler cette manche</button></div>`
-        : `<p class="muted">Lis la question, chacun répond à voix haute… puis révèle !</p>
-          <div class="boutons"><button class="btn principal gros" data-a="reveler">👁 Révéler la réponse</button><button class="btn" data-a="annuler">Annuler la manche</button></div>`;
-    } else if (!rev) {
+    if (!rev) {
       const tels = partie.joueurs.filter((j) => j.tel);
       s += `<p>Réponses reçues : <b>${Object.keys(m.reponses).length}</b> / ${tels.length}</p>
         <div class="puces">${tels.map((j) => `<span class="puce ${j.id in m.reponses ? 'ok' : ''}">${h(j.nom)}</span>`).join('')}</div>
@@ -321,14 +316,6 @@ function htmlManche() {
         <div class="boutons"><button class="btn" data-a="annuler">↩ Annuler cette manche</button></div>`;
     }
   } else {
-    if (MODE_LOCAL) {
-      s += m.texte ? `<p class="question">${h(m.texte)}</p>` : '<p class="question muted">Pose ta question ou lance la musique… le premier qui crie la bonne réponse gagne !</p>';
-      s += m.phase === 'ouverte'
-        ? `<p>Qui a trouvé ?</p>${htmlQui(m, 'gagnant')}<div class="boutons"><button class="btn" data-a="buzz-fin">Personne</button><button class="btn" data-a="annuler">Annuler</button></div>`
-        : `<p class="resultat ${m.gagnant ? 'bien' : ''}">${m.gagnant ? `🏆 ${h(nomCle(m.gagnant))} a trouvé ! <span class="muted">(+${m.points})</span>` : "😶 Personne n'a trouvé"}</p>
-          <div class="boutons"><button class="btn" data-a="annuler">↩ Annuler cette manche</button></div>`;
-      return s;
-    }
     s += m.texte ? `<p class="question">${h(m.texte)}</p>` : '<p class="question muted">Pose ta question ou lance la musique… les joueurs buzzent !</p>';
     const cour = m.phase === 'ouverte' ? buzzCourant(m) : null;
     if (m.buzz.length) {
@@ -351,11 +338,80 @@ function htmlManche() {
   return s;
 }
 
-function htmlQui(m, action) {
-  const L = entitesLocales();
-  if (!L.length) return '<p class="alerte">Ajoute d\'abord les joueurs (en bas de la page).</p>';
-  const pris = new Set(m.attribues.map(([k]) => k));
-  return '<div class="qui">' + L.map((e) => `<button class="btn ${pris.has(e.cle) ? 'vert' : ''}" data-a="${action}" data-cle="${e.cle}">${e.coul ? `<i class="dot" style="background:${e.coul}"></i>` : ''}${pris.has(e.cle) ? '✓ ' : ''}${h(e.nom)}</button>`).join('') + '</div>';
+/* ---------------- un seul téléphone : chacun son tour (joueur, ou équipe) ---------------- */
+// à qui le tour : on choisit une catégorie, la question s'affiche, on touche sa réponse, et au suivant !
+const entiteCourante = (decal = 0) => { const L = entitesLocales(); return L.length ? L[((partie.tourDe || 0) + decal) % L.length] : null; };
+const pastilleEntite = (e) => `<span class="pastille" style="--c:${e.coul || '#5f3dc4'}">${h(e.nom)}</span>`;
+function lancerLocal(catId) {
+  const e = entiteCourante();
+  if (!e) return;
+  const c = catId || partie.cats[Math.floor(Math.random() * partie.cats.length)].id;
+  const q = banque(c).length ? tirer(c) : null;
+  const m = { n: partie.n + 1, cat: c, qui: e.cle, phase: 'ouverte', attribues: [], points: 1, choisi: null };
+  if (q) {
+    const ordre = melanger(q.r.map((t, i) => ({ t, bon: i === 0 })));
+    Object.assign(m, { type: 'qcm', texte: q.q, choix: ordre.map((o) => o.t), bonne: ordre.findIndex((o) => o.bon), reponses: {},
+      duree: partie.duree, fin: partie.duree ? maintenant() + partie.duree * 1000 : null });
+  } else Object.assign(m, { type: 'oral' }); // catégorie sans questions (blind test…) : l'animateur pose la question
+  partie.n = m.n;
+  partie.manche = m;
+  sauver();
+}
+function repondreLocal(i) {
+  const m = partie.manche;
+  if (!m || m.phase !== 'ouverte') return;
+  m.choisi = i;
+  m.phase = 'revelee';
+  if (i === m.bonne) donner(m.qui, m.points);
+  sauver();
+}
+function oralLocal(ok) {
+  const m = partie.manche;
+  if (!m || m.phase !== 'ouverte') return;
+  m.phase = 'revelee';
+  m.choisi = ok ? 0 : -1;
+  if (ok) donner(m.qui, m.points);
+  sauver();
+}
+function auSuivant() { partie.tourDe = (partie.tourDe || 0) + 1; partie.manche = null; sauver(); window.scrollTo(0, 0); }
+function corrigerLocal() {
+  const m = partie.manche;
+  if (!m || m.phase !== 'revelee') return;
+  if (m.attribues.some(([k]) => k === m.qui)) reprendre(m.qui); else donner(m.qui, m.points);
+  sauver();
+}
+
+function htmlLocal() {
+  const m = partie.manche;
+  if (!m || !m.qui) {
+    if (vainqueur()) return '<div class="vide"><div class="gros-ico">🏆</div><p>Partie terminée ! Lance une nouvelle partie quand vous voulez.</p></div>';
+    const e = entiteCourante();
+    if (!e) return '<div class="vide"><div class="gros-ico">🙋</div><p>Ajoute le nom de chaque joueur (en bas de la page), puis c\'est parti !</p></div>';
+    const sc = classement().find((x) => x.cle === e.cle);
+    return `<div class="a-qui">${pastilleEntite(e)}<span>à toi de jouer !</span></div><p class="consigne-q">Choisis une catégorie :</p>
+      <div class="cats-choix">${partie.cats.map((c) => { const v = sc?.scores[c.id] || 0, ok = sc?.parts.includes(c.id);
+        return `<button class="cat-l ${ok ? 'gagne' : ''}" style="--c:${c.coul}" data-a="cat-l" data-cat="${c.id}"><span class="ico">${c.ico}</span><span class="nom">${h(c.nom)}</span><small>${ok ? '✔' : partie.objectif ? `${v}/${partie.objectif}` : v}</small></button>`; }).join('')}
+      <button class="cat-l hasard" data-a="cat-l"><span class="ico">🎲</span><span class="nom">Au hasard</span></button></div>`;
+  }
+  const c = catDe(m.cat), e = entitesLocales().find((x) => x.cle === m.qui) || { nom: nomCle(m.qui) }, suivant = entiteCourante(1);
+  const rev = m.phase === 'revelee', bon = m.attribues.some(([k]) => k === m.qui);
+  let s = `<div class="manche-tete"><span class="pastille" style="--c:${c.coul}">${c.ico} ${h(c.nom)}</span>${pastilleEntite(e)}${m.type === 'qcm' && !rev && m.fin ? '<span id="chrono" class="chrono"></span>' : ''}</div>`;
+  if (m.type === 'qcm') {
+    s += `<p class="question">${h(m.texte)}</p>`;
+    if (m.fin && !rev) s += '<div class="barre-temps"><i id="barre-temps"></i></div>';
+    s += '<div class="choix">' + m.choix.map((t, i) => `<button class="choix-l lettre-${i} ${rev ? (i === m.bonne ? 'juste' : i === m.choisi ? 'rate' : 'terne') : ''}" data-a="rep-l" data-i="${i}" ${rev ? 'disabled' : ''}><b>${'ABCD'[i]}</b><span>${h(t)}</span></button>`).join('') + '</div>';
+    if (!rev) s += `<p class="muted centre">${h(e.nom)}, touche ta réponse !</p>`;
+  } else if (!rev) {
+    s += `<p class="question">${c.ico} ${h(e.nom)}, à toi !</p><p class="muted">Pas de questions toutes prêtes dans cette catégorie : un autre joueur pose une question ou lance une musique (blind test).</p>
+      <div class="boutons centre"><button class="btn vert gros" data-a="oral-ok">✓ Trouvé</button><button class="btn rouge gros" data-a="oral-ko">✗ Raté</button></div>`;
+  }
+  if (rev) {
+    s += `<p class="resultat ${bon ? 'bien' : ''}">${bon ? `✅ Bravo ${h(e.nom)} ! <span class="muted">(+${m.points} en ${h(c.nom)})</span>`
+      : m.type === 'qcm' && m.choisi == null ? `⏰ Temps écoulé ! La réponse était <b>${'ABCD'[m.bonne]}</b>.` : m.type === 'qcm' ? `❌ Raté ! La réponse était <b>${'ABCD'[m.bonne]}</b>.` : '❌ Raté !'}</p>
+      <div class="boutons centre"><button class="btn principal gros" data-a="au-suivant">▶ Au tour de ${h(suivant?.nom || '…')}</button></div>
+      <p class="centre"><button class="btn" data-a="corriger-l">${bon ? 'Corriger : c\'était faux' : 'Corriger : c\'était juste'}</button> <button class="btn" data-a="annuler">↩ Annuler (rejouer ce tour)</button></p>`;
+  }
+  return s;
 }
 
 function htmlTuiles() {
@@ -450,7 +506,7 @@ function rendreConfig() {
     ${partie && partie.joueurs.length ? '<label class="ligne"><input type="checkbox" id="garder" checked> Garder les joueurs de la partie en cours (scores remis à zéro)</label>' : ''}
     <div class="boutons"><button class="btn principal gros" data-a="creer">▶ Commencer la partie</button>${partie ? '<button class="btn" data-a="retour">Revenir à la partie en cours</button>' : ''}</div>
     ${MODE_LOCAL
-    ? '<p class="muted">Un seul téléphone pour tous : <b>❓ Question</b> (lis la question et les choix, chacun répond à voix haute, révèle puis touche qui a trouvé) ou <b>🔔 Buzzer</b> (pose ta question ou lance la musique, touche le premier qui a trouvé).</p>'
+    ? '<p class="muted">Un seul téléphone : <b>chacun son tour</b> (ou chaque équipe), on choisit une catégorie, la question s\'affiche avec 4 réponses, on touche sa réponse et le point est compté tout seul. Puis on passe le téléphone au suivant !</p>'
     : '<p class="muted">Deux façons de jouer chaque manche : <b>❓ Question</b> (question à choix multiple sur les téléphones, points automatiques) ou <b>🔔 Buzzer</b> (tu poses la question ou lances la musique, le plus rapide buzze et tu valides).</p>'}
   </div>`;
 }
@@ -521,8 +577,12 @@ const actions = {
   reveler,
   annuler: annulerManche,
   'buzz-bon': () => { const m = partie.manche, pid = buzzCourant(m); if (!pid) return; m.gagnant = pid; m.phase = 'terminee'; donner('j:' + pid, m.points); sauver(); },
-  qui: (b) => { const m = partie.manche, k = b.dataset.cle; if (!m) return; if (m.attribues.some(([x]) => x === k)) reprendre(k); else donner(k, m.points); sauver(); },
-  gagnant: (b) => { const m = partie.manche; if (!m || m.phase !== 'ouverte') return; m.gagnant = b.dataset.cle; m.phase = 'terminee'; donner(b.dataset.cle, m.points); sauver(); },
+  'cat-l': (b) => lancerLocal(b.dataset.cat),
+  'rep-l': (b) => repondreLocal(Number(b.dataset.i)),
+  'oral-ok': () => oralLocal(true),
+  'oral-ko': () => oralLocal(false),
+  'au-suivant': auSuivant,
+  'corriger-l': corrigerLocal,
   'buzz-faux': () => { const m = partie.manche, pid = buzzCourant(m); if (!pid) return; m.ecartes.push(entiteDe(joueur(pid))); sauver(); },
   'buzz-reset': () => { const m = partie.manche; m.buzz = []; m.ecartes = []; sauver(); },
   'buzz-fin': () => { partie.manche.phase = 'terminee'; sauver(); },

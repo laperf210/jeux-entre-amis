@@ -376,8 +376,8 @@ function passerA(b) {
 function saisieSecrete(b) {
   const j = joueur(b.dataset.pid), m = partie.manche;
   if (!j || !m || m.phase !== 'saisie') { fermerModale(); return; }
-  const boite = ouvrirModale(`<div class="centre"><p>${h(j.nom)}, complète la phrase en secret :</p>${phraseHtml(m.carte)}
-    <form id="f-local" class="ligne" data-pid="${j.id}" data-n="${m.n}"><input id="local-rep" class="champ" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse"><button class="btn principal gros">Valider</button></form></div>`);
+  const boite = ouvrirModale(`<div class="centre"><p>${h(j.nom)}, complète la phrase en secret${MODE_TELE ? ' (📺 ta réponse est masquée)' : ''} :</p>${phraseHtml(m.carte)}
+    <form id="f-local" class="ligne" data-pid="${j.id}" data-n="${m.n}">${champSecret('id="local-rep" class="champ" maxlength="40" placeholder="Ta réponse"')}<button class="btn principal gros">Valider</button></form></div>`);
   $('#local-rep', boite).focus();
 }
 

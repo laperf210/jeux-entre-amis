@@ -19,8 +19,10 @@ const COULEURS_PERSO = ['#fab005', '#74b816', '#7048e8', '#d6336c', '#15aabf', '
 
 // Mode « un seul appareil » : tout se joue sur ce téléphone, sans serveur.
 // Automatique hors du serveur du PC (ex. GitHub Pages) ; forçable avec ?local dans l'adresse.
+// (les jeux « en famille » sont toujours sur un seul appareil : <html data-local>)
 const MODE_LOCAL = location.protocol === 'file:' || /[?&]local\b/.test(location.search)
-  || !/^(localhost|127\.0\.0\.1|\[::1\]|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname);
+  || !/^(localhost|127\.0\.0\.1|\[::1\]|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname)
+  || document.documentElement.hasAttribute('data-local');
 if (MODE_LOCAL) document.documentElement.classList.add('mode-local'); // masque ce qui sert aux téléphones des joueurs
 if (MODE_LOCAL && /[?&]local\b/.test(location.search)) {
   // garde ?local sur les liens entre les pages
@@ -33,6 +35,30 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const sansAccent = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const lire = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? def; } catch { return def; } };
 const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
+// Mode télé : le téléphone est projeté sur la télé (recopie d'écran), donc les réponses
+// secrètes sont masquées (●●●) pendant qu'on les tape. Bouton 📺 dans la barre du haut.
+const MODE_TELE = MODE_LOCAL && lire('mode-tele', false) === true;
+if (MODE_TELE) document.documentElement.classList.add('mode-tele');
+// champ de réponse secrète : masqué en mode télé (et sans suggestions du clavier, qui s'afficheraient sur la télé)
+const champSecret = (attrs) => `<input ${attrs} type="${MODE_TELE ? 'password' : 'text'}" autocomplete="${MODE_TELE ? 'new-password' : 'off'}" autocorrect="off" autocapitalize="off" spellcheck="false">`;
+if (MODE_LOCAL) {
+  document.addEventListener('DOMContentLoaded', () => {
+    const zone = document.querySelector('.barre .actions');
+    if (!zone) return;
+    const b = document.createElement('button');
+    b.className = 'btn' + (MODE_TELE ? ' actif' : '');
+    b.title = 'Mode télé : pour projeter le téléphone sur la télé, les réponses secrètes sont masquées';
+    b.textContent = MODE_TELE ? '📺 Télé ✓' : '📺 Télé';
+    b.onclick = () => {
+      const oui = !MODE_TELE;
+      if (oui && !confirm('Mode télé : les réponses secrètes seront masquées (●●●) pendant qu\'on les tape, pour projeter le téléphone sur la télé.\n\nActiver ?')) return;
+      ecrire('mode-tele', oui);
+      location.reload();
+    };
+    zone.insertBefore(b, zone.children[1] || null);
+  });
+}
+
 function melanger(a) {
   a = a.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }

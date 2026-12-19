@@ -181,3 +181,19 @@ body.joueur main { max-width: 560px; padding: 12px 12px calc(24px + env(safe-are
   .tuiles { grid-template-columns: 1fr 1fr; }
   .btn.gros { padding: 12px 14px; font-size: 1rem; }
 }
+
+/* Quiz Party, un seul téléphone : chacun son tour */
+button.choix-l { font: inherit; font-weight: 600; font-size: 1.15rem; cursor: pointer; }
+button.choix-l:disabled { cursor: default; }
+.choix-l.rate { border-color: #fff; opacity: .8; text-decoration: line-through; }
+.a-qui { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 1.3rem; font-weight: 800; }
+.a-qui .pastille { font-size: 1.3rem; }
+.consigne-q { margin: 12px 0 10px; color: var(--doux); }
+.cats-choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cat-l { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; border-radius: 16px; border: 3px solid var(--c, #5f3dc4); background: color-mix(in srgb, var(--c, #5f3dc4) 22%, transparent); color: #fff; font: inherit; cursor: pointer; }
+.cat-l .ico { font-size: 2rem; }
+.cat-l .nom { font-weight: 800; font-size: 1.05rem; text-align: center; }
+.cat-l small { color: var(--doux); font-weight: 700; }
+.cat-l.gagne { background: var(--c); }
+.cat-l.gagne small { color: #fff; }
+.cat-l.hasard { --c: #868e96; }

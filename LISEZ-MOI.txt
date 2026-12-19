@@ -54,10 +54,11 @@ VITE UN MOT ! (troisième jeu)
   lettre ROUGE interdite, parfois un thème, une première lettre imposée ou un minimum de lettres.
 - Chacun tape au plus vite un mot qui respecte la carte (le téléphone vérifie les lettres ;
   un mot déjà trouvé par un autre ne compte pas).
-- Quand tous ont trouvé sauf un, le dernier ramasse la pile (une carte par joueur).
+- Quand tous ont trouvé sauf un, le dernier ramasse la pile : autant de cartes
+  que de lettres bleues et rouges sur la carte, de 1 à 5 (1 carte = 1 point de pénalité).
   Temps écoulé : ceux qui n'ont pas trouvé ramassent. Personne n'a trouvé : personne ne ramasse.
 - L'animateur peut refuser un mot inventé ou hors thème (✗) : son auteur ramasse à la place.
-- ⚡ Éclair = moitié du temps. Après la dernière carte, le moins de cartes ramassées gagne.
+- ⚡ Éclair = moitié du temps. Après le dernier tour, le moins de cartes ramassées gagne.
 Les cartes sont tirées au hasard (vitemot/cartes.js : thèmes et lettres modifiables).
 
 
@@ -84,3 +85,24 @@ Publier sur GitHub Pages (gratuit) pour jouer depuis n'importe quel téléphone 
    Sur le téléphone : ouvrir l'adresse, puis « Ajouter à l'écran d'accueil ».
 Pour une mise à jour : re-déposer les fichiers modifiés de la même façon.
 (Ne dépose que le dossier quiz : rien d'autre du dossier Compteur, notamment pas les photos.)
+
+JEUX EN FAMILLE (un seul téléphone, parfait pour le réveillon)
+==============================================================
+- Comme tout le monde : une question (« Le meilleur dessert de Noël »), chacun écrit sa réponse
+  en secret en se passant le téléphone. Réponse partagée par 3 personnes = 3 points chacune ;
+  seul = 0. Deux réponses qui veulent dire la même chose : les toucher l'une après l'autre.
+- Le Juste Chiffre : réponse = un nombre, chacun tape son estimation en secret sur un pavé.
+  Le plus proche 3 pts, 2e 2 pts, 3e 1 pt, pile la bonne réponse +2.
+- Sans le dire : par équipes, faire deviner un maximum de mots sans dire les 3 mots interdits
+  (ou en mimant). ✓ +1, ⏭ 0, 🚫 −1.
+- Une lettre, 5 catégories : sur papier ; le téléphone affiche la lettre, les catégories et le
+  chrono, puis on compte les points ensemble (2 = réponse unique, 1 = même réponse qu'un autre).
+Chaque jeu propose des questions/mots de Noël, généraux, ou les deux.
+Contenu modifiable : commetous/questions.js, justechiffre/questions.js, sansledire/mots.js,
+unelettre/jeu.js (liste CATEGORIES).
+
+MODE TÉLÉ (téléphone projeté sur la télé)
+- Bouton « 📺 Télé » en haut de chaque jeu (en mode un seul téléphone) : les réponses
+  secrètes sont masquées (●●●) pendant qu'on les tape (Pile-Poil, Comme tout le monde,
+  Le Juste Chiffre). Pour Sans le dire, couper la recopie d'écran pendant qu'on fait deviner.
+- Penser au mode « Ne pas déranger » pour que les notifications n'apparaissent pas sur la télé.
