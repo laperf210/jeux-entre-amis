@@ -63,7 +63,7 @@
   #ecran-config { height: 100%; overflow: auto; }
   #ecran-partie:not([hidden]) { height: 100%; }
   .grille { grid-template-columns: minmax(0, 1fr) clamp(170px, 26vw, 260px); gap: 8px; height: 100%; align-items: stretch; }
-  .grille > div { min-height: 0; overflow-y: auto; }
+  .grille > div { min-height: 0; overflow-y: auto; overflow-x: hidden; }
   .carte { padding: 8px 12px; margin-bottom: 8px; }
   .carte h2 { font-size: .95rem; margin: 0 0 6px; }
   #jeu { margin-bottom: 0; min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
