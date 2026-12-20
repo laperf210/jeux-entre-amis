@@ -105,11 +105,20 @@ function pause() {
   if (m.pause) { m.fin += maintenant() - m.pause; m.pause = null; } else m.pause = maintenant();
   sauver();
 }
+// tous les boutons prénoms prennent la largeur du plus long
+function egaliserPrenoms() {
+  const bs = [...document.querySelectorAll('.suivi [data-a="basculer"]')];
+  bs.forEach((b) => { b.style.width = ''; });
+  const max = Math.max(0, ...bs.map((b) => b.getBoundingClientRect().width));
+  if (max) bs.forEach((b) => { b.style.width = Math.ceil(max) + 'px'; });
+}
+addEventListener('resize', () => egaliserPrenoms());
 function htmlSuivi(m) {
   const ok = new Set(m.trouves.map((t) => t.pid));
-  return '<div class="suivi">' + m.actifs.filter(joueur).map((p) => {
+  const alpha = m.actifs.filter(joueur).sort((a, b) => nomJ(a).localeCompare(nomJ(b), 'fr', { sensitivity: 'base' }));
+  return '<div class="suivi">' + alpha.map((p) => {
     const ref = m.refuses.includes(p), tr = ok.has(p);
-    return `<span class="suivi-j"><button class="btn ${ref ? 'rouge' : tr ? 'vert' : ''}" data-a="basculer" data-pid="${p}">${ref ? '✗ ' : tr ? '✓ ' : ''}${h(nomJ(p))}</button><button class="btn croix ${ref ? 'actif' : ''}" data-a="croix" data-pid="${p}" title="S'est trompé : il ramasse">✗</button></span>`;
+    return `<span class="suivi-j"><button class="btn ${ref ? 'rouge' : tr ? 'vert' : ''}" data-a="basculer" data-pid="${p}">${h(nomJ(p))}</button><button class="btn croix ${ref ? 'actif' : ''}" data-a="croix" data-pid="${p}" title="S'est trompé : il ramasse">✗</button></span>`;
   }).join('') + '</div>';
 }
 
@@ -203,6 +212,7 @@ function rendre() {
   const L = classement();
   maj('#victoire', partie.fini && L.length ? `<div class="victoire">🏆 ${h(L[0].nom)} gagne avec seulement ${L[0].cartes} carte${L[0].cartes > 1 ? 's' : ''} !</div>` : '');
   maj('#jeu', htmlJeu());
+  egaliserPrenoms();
   maj('#scores', htmlScores(L));
   maj('#joueurs', htmlJoueurs());
   $('#nb-joueurs').textContent = partie.joueurs.length ? `(${partie.joueurs.length})` : '';
@@ -270,7 +280,9 @@ function htmlJeu() {
 
 function htmlScores(L) {
   if (!L.length) return '<p class="muted">Aucun joueur pour l\'instant.</p>';
-  return `<div class="tab-cartes">${L.map((j, i) => `<div class="ligne-j"><span class="muted">${i + 1}</span><span class="jn">${h(j.nom)}</span><b>${j.cartes}</b></div>`).join('')}</div>`;
+  // le moins de cartes en haut, puis par ordre alphabétique
+  const tri = L.slice().sort((a, b) => a.cartes - b.cartes || a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' }));
+  return `<div class="tab-cartes">${tri.map((j) => `<div class="ligne-j"><span class="jn">${h(j.nom)}</span><b>${j.cartes}</b></div>`).join('')}</div>`;
 }
 function htmlJoueurs() {
   if (!partie.joueurs.length) return MODE_LOCAL ? '<p class="muted">Ajoute le nom de chaque joueur :</p>' : '<p class="muted">Les joueurs apparaissent ici dès qu\'ils rejoignent la partie.</p>';
