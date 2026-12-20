@@ -50,3 +50,61 @@
 .contrainte { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; background: #5f3dc4; color: #fff; border-radius: 18px; padding: 14px 16px; margin: 0 0 16px; font-size: clamp(1.5rem, 6vw, 2.6rem); font-weight: 900; line-height: 1.15; box-shadow: 0 6px 0 #3b2a85; }
 .contrainte b { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .15em; border-radius: 12px; background: #ffd43b; color: #3b2a85; font-weight: 900; }
 
+
+/* ===== téléphone en paysage (ex. recopié sur la télé) : tout tient sur un écran ===== */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.hote { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .barre { flex-wrap: nowrap; padding: 4px 10px; gap: 8px; position: static; }
+  .barre .logo { font-size: 1rem; white-space: nowrap; }
+  .barre .logo small, .barre .statut { display: none; }
+  .barre .actions { flex-wrap: nowrap; gap: 6px; }
+  .barre .btn { padding: 4px 10px; font-size: .85rem; white-space: nowrap; }
+  main { flex: 1; min-height: 0; padding: 6px 8px; width: 100%; }
+  #ecran-config { height: 100%; overflow: auto; }
+  #ecran-partie:not([hidden]) { height: 100%; }
+  .grille { grid-template-columns: minmax(0, 1fr) clamp(170px, 26vw, 260px); gap: 8px; height: 100%; align-items: stretch; }
+  .grille > div { min-height: 0; overflow-y: auto; }
+  .carte { padding: 8px 12px; margin-bottom: 8px; }
+  .carte h2 { font-size: .95rem; margin: 0 0 6px; }
+  #jeu { margin-bottom: 0; min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  .tour { gap: 8px; }
+  .tour .pastille { padding: 2px 10px; font-size: .9rem; }
+  .chrono { font-size: 1.4rem; }
+  .vm-carte { margin: 6px 0; padding: 6px 10px 10px; border-radius: 14px; box-shadow: 0 4px 0 #c9c9c9; }
+  .carte-haut { margin-bottom: 4px; }
+  .vm-carte .lettres { gap: 8px; }
+  .lettre { width: clamp(42px, 17vh, 96px); border-radius: 12px; font-size: clamp(1.6rem, 10vh, 3.6rem); }
+  .contrainte { font-size: clamp(1rem, 6.5vh, 1.9rem); padding: 6px 12px; margin: 0 0 6px; border-radius: 12px; box-shadow: 0 4px 0 #3b2a85; }
+  .regles-carte { margin-top: 6px; gap: 6px; }
+  .indice { padding: 3px 10px; font-size: clamp(.85rem, 4.5vh, 1.2rem); border-width: 3px; }
+  .barre-temps { margin: 2px 0 6px; height: 6px; }
+  .mode-local #jeu > p:not(.encore) { display: none; }
+  .encore { font-size: .8rem; margin: 2px 0; }
+  .suivi { margin: 2px 0 4px; gap: 6px; }
+  .suivi-j .btn { padding: 7px 12px; font-size: .95rem; }
+  .suivi-j .btn.croix { padding: 7px 9px; }
+  .boutons { margin-top: 6px; }
+  .btn.gros { padding: 8px 16px; font-size: 1rem; }
+  .decompte { font-size: 45vh; margin: 0; line-height: 1; }
+  .ramasse { font-size: clamp(1rem, 6vh, 1.6rem); margin: 4px 0; }
+  .mots { margin: 4px 0; gap: 4px; }
+  .mots li { padding: 5px 10px; font-size: 1rem; }
+  .vide { padding: 4px 0; }
+  .vide .gros-ico { font-size: 2rem; }
+  .tab-cartes .ligne-j { padding: 4px 8px; margin-bottom: 3px; }
+  .tab-cartes .ligne-j b { font-size: 1.1rem; }
+}@media (orientation: landscape) and (max-height: 560px) {
+  .grille { grid-template-columns: minmax(0, 1fr) clamp(150px, 22vw, 240px); }
+  .carte h2 .muted { display: none; }
+  .tab-cartes .ligne-j { padding: 2px 8px; margin-bottom: 2px; gap: 6px; }
+  .suivi-j .btn { padding: 6px 10px; font-size: .9rem; }
+  .suivi-j .btn.croix { padding: 6px 8px; }
+  #jeu .boutons .btn:not(.gros) { padding: 5px 10px; font-size: .85rem; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .carte-haut .legende { display: none; }
+  .carte-haut:not(:has(> :not(.legende))) { display: none; }
+  .lettre { width: clamp(40px, 16vh, 90px); }
+  .contrainte { font-size: clamp(1rem, 6vh, 1.7rem); padding: 4px 10px; }
+  .vm-carte { padding: 6px 10px 8px; }
+}
