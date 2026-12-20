@@ -1,0 +1,110 @@
+/* ===================== Vite un mot ! (complète style.css) ===================== */
+.tour { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.boutons.centre { justify-content: center; }
+.regles li { margin-bottom: 6px; }
+.saisie { display: grid; gap: 10px; }
+.vm-carte { position: relative; background: #fff; color: #1a1a1a; border-radius: 20px; padding: 12px 16px 18px; margin: 18px 0; text-align: center; box-shadow: 0 8px 0 #c9c9c9; }
+.vm-carte .theme { font-size: clamp(1.2rem, 3vw, 2rem); font-weight: 900; margin-bottom: 12px; color: #5f3dc4; }
+.vm-carte .lettres { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.lettre { display: inline-grid; place-items: center; width: clamp(64px, 12vw, 120px); aspect-ratio: 1; border-radius: 18px; font-size: clamp(2.4rem, 7vw, 4.5rem); font-weight: 900; color: #fff; }
+.lettre.bleue { background: #1971c2; }
+.lettre.rouge { background: #e03131; position: relative; }
+.lettre.rouge::after { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: 8%; background: #fff; transform: rotate(-35deg); border-radius: 9px; }
+.regles-carte { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+.indice { display: inline-flex; align-items: center; gap: 10px; border: 4px solid #5f3dc4; background: #f3f0ff; color: #3b2a85; border-radius: 16px; padding: 8px 18px; font-size: clamp(1.1rem, 3vw, 1.5rem); font-weight: 800; }
+.indice b { display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; padding: 0 .2em; border-radius: 10px; background: #5f3dc4; color: #fff; font-size: 1.4em; font-weight: 900; }
+.carte-haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin-bottom: 12px; }
+.carte-haut .legende { color: #868e96; font-size: .9rem; }
+.legende i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
+.legende i.bleue { background: #1971c2; } .legende i.rouge { background: #e03131; }
+.eclair { background: #ffd43b; border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: .9rem; }
+.decompte { font-size: clamp(5rem, 20vw, 11rem); font-weight: 900; text-align: center; color: var(--accent); line-height: 1.1; margin: 20px 0; }
+.mots { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.mots li { display: flex; align-items: center; gap: 10px; background: var(--carte2); border-radius: 12px; padding: 10px 14px; font-size: 1.15rem; }
+.mots li .rang { color: var(--doux); width: 26px; font-weight: 700; }
+.mots li b { text-transform: uppercase; letter-spacing: .04em; }
+.mots li small { color: var(--doux); }
+.mots li .mini { margin-left: auto; }
+.mots li.refuse { opacity: .55; text-decoration: line-through; background: #4a1f24; }
+.mots li.perdant { background: #4a1f24; outline: 2px solid var(--rouge); }
+.ramasse { text-align: center; font-size: clamp(1.3rem, 3vw, 2rem); font-weight: 900; color: var(--rouge); margin: 10px 0; }
+.ramasse.personne { color: var(--vert); }
+.encore { color: var(--doux); text-align: center; }
+.tab-cartes .ligne-j { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--carte2); margin-bottom: 6px; }
+.tab-cartes .ligne-j .jn { flex: 1; font-weight: 700; }
+.tab-cartes .ligne-j b { font-size: 1.3rem; color: var(--accent); }
+.tab-cartes .ligne-j.moi { outline: 2px solid var(--accent); }
+.pile { font-size: .9rem; color: var(--doux); }
+.saisie .champ { font-size: 1.5rem; padding: 16px; text-align: center; text-transform: uppercase; }
+.erreur-mot { color: var(--rouge); font-weight: 700; text-align: center; min-height: 1.4em; margin: 0; }
+.trouve { background: #2b8a3e; color: #fff; font-size: 1.3rem; font-weight: 800; text-align: center; padding: 18px; border-radius: var(--r); margin: 10px 0; }
+
+/* un seul téléphone : suivi des joueurs */
+.suivi { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.suivi-j { display: inline-flex; gap: 3px; }
+.suivi-j .btn { padding: 12px 16px; font-size: 1.05rem; }
+.suivi-j .btn.croix { padding: 12px 11px; color: #ff6b6b; }
+.suivi-j .btn.croix.actif { background: #e03131; border-color: #e03131; color: #fff; }
+
+/* contrainte en plus (thème, première lettre, longueur) */
+.contrainte { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; background: #5f3dc4; color: #fff; border-radius: 18px; padding: 14px 16px; margin: 0 0 16px; font-size: clamp(1.5rem, 6vw, 2.6rem); font-weight: 900; line-height: 1.15; box-shadow: 0 6px 0 #3b2a85; }
+.contrainte b { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .15em; border-radius: 12px; background: #ffd43b; color: #3b2a85; font-weight: 900; }
+
+
+/* ===== téléphone en paysage (ex. recopié sur la télé) : tout tient sur un écran ===== */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.hote { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .barre { flex-wrap: nowrap; padding: 4px 10px; gap: 8px; position: static; }
+  .barre .logo { font-size: 1rem; white-space: nowrap; }
+  .barre .logo small, .barre .statut { display: none; }
+  .barre .actions { flex-wrap: nowrap; gap: 6px; }
+  .barre .btn { padding: 4px 10px; font-size: .85rem; white-space: nowrap; }
+  main { flex: 1; min-height: 0; padding: 6px 8px; width: 100%; }
+  #ecran-config { height: 100%; overflow: auto; }
+  #ecran-partie:not([hidden]) { height: 100%; }
+  .grille { grid-template-columns: minmax(0, 1fr) clamp(170px, 26vw, 260px); gap: 8px; height: 100%; align-items: stretch; }
+  .grille > div { min-height: 0; overflow-y: auto; }
+  .carte { padding: 8px 12px; margin-bottom: 8px; }
+  .carte h2 { font-size: .95rem; margin: 0 0 6px; }
+  #jeu { margin-bottom: 0; min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  .tour { gap: 8px; }
+  .tour .pastille { padding: 2px 10px; font-size: .9rem; }
+  .chrono { font-size: 1.4rem; }
+  .vm-carte { margin: 6px 0; padding: 6px 10px 10px; border-radius: 14px; box-shadow: 0 4px 0 #c9c9c9; }
+  .carte-haut { margin-bottom: 4px; }
+  .vm-carte .lettres { gap: 8px; }
+  .lettre { width: clamp(42px, 17vh, 96px); border-radius: 12px; font-size: clamp(1.6rem, 10vh, 3.6rem); }
+  .contrainte { font-size: clamp(1rem, 6.5vh, 1.9rem); padding: 6px 12px; margin: 0 0 6px; border-radius: 12px; box-shadow: 0 4px 0 #3b2a85; }
+  .regles-carte { margin-top: 6px; gap: 6px; }
+  .indice { padding: 3px 10px; font-size: clamp(.85rem, 4.5vh, 1.2rem); border-width: 3px; }
+  .barre-temps { margin: 2px 0 6px; height: 6px; }
+  .mode-local #jeu > p:not(.encore) { display: none; }
+  .encore { font-size: .8rem; margin: 2px 0; }
+  .suivi { margin: 2px 0 4px; gap: 6px; }
+  .suivi-j .btn { padding: 7px 12px; font-size: .95rem; }
+  .suivi-j .btn.croix { padding: 7px 9px; }
+  .boutons { margin-top: 6px; }
+  .btn.gros { padding: 8px 16px; font-size: 1rem; }
+  .decompte { font-size: 45vh; margin: 0; line-height: 1; }
+  .ramasse { font-size: clamp(1rem, 6vh, 1.6rem); margin: 4px 0; }
+  .mots { margin: 4px 0; gap: 4px; }
+  .mots li { padding: 5px 10px; font-size: 1rem; }
+  .vide { padding: 4px 0; }
+  .vide .gros-ico { font-size: 2rem; }
+  .tab-cartes .ligne-j { padding: 4px 8px; margin-bottom: 3px; }
+  .tab-cartes .ligne-j b { font-size: 1.1rem; }
+}@media (orientation: landscape) and (max-height: 560px) {
+  .grille { grid-template-columns: minmax(0, 1fr) clamp(150px, 22vw, 240px); }
+  .carte h2 .muted { display: none; }
+  .tab-cartes .ligne-j { padding: 2px 8px; margin-bottom: 2px; gap: 6px; }
+  .suivi-j .btn { padding: 6px 10px; font-size: .9rem; }
+  .suivi-j .btn.croix { padding: 6px 8px; }
+  #jeu .boutons .btn:not(.gros) { padding: 5px 10px; font-size: .85rem; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .carte-haut .legende { display: none; }
+  .carte-haut:not(:has(> :not(.legende))) { display: none; }
+  .lettre { width: clamp(40px, 16vh, 90px); }
+  .contrainte { font-size: clamp(1rem, 6vh, 1.7rem); padding: 4px 10px; }
+  .vm-carte { padding: 6px 10px 8px; }
+}
