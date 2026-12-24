@@ -107,4 +107,32 @@
   .lettre { width: clamp(40px, 16vh, 90px); }
   .contrainte { font-size: clamp(1rem, 6vh, 1.7rem); padding: 4px 10px; }
   .vm-carte { padding: 6px 10px 8px; }
+}/* paysage, beaucoup de joueurs : scores en 2 colonnes, boutons d'action toujours visibles */
+@media (orientation: landscape) and (max-height: 560px) {
+  .grille { grid-template-columns: minmax(0, 1fr) clamp(200px, 30vw, 300px); }
+  .tab-cartes { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rangs, 1), auto); grid-auto-flow: column; gap: 3px 4px; }
+  .tab-cartes .ligne-j { margin: 0; padding: 1px 6px; font-size: clamp(.75rem, 3.4vh, .95rem); }
+  .tab-cartes .ligne-j .jn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab-cartes .ligne-j b { font-size: 1.05em; }
+  #jeu { justify-content: flex-start; padding-bottom: 0; }
+  #jeu > .boutons { position: sticky; bottom: 0; margin-top: auto; padding: 6px 0 8px; background: var(--carte); z-index: 2; justify-content: center; }
+  .encore { display: none; }
+  .suivi { gap: 4px; }
+  .suivi-j { gap: 2px; }
+  .suivi-j .btn { padding: .3em .6em; font-size: clamp(.75rem, 3.6vh, .95rem); }
+  .suivi-j .btn.croix { padding: .3em .45em; }
+  .ramasse { font-size: clamp(.95rem, 5vh, 1.4rem); }
+  .lettre { width: clamp(38px, 15vh, 90px); font-size: clamp(1.5rem, 9vh, 3.4rem); }
+  .contrainte { font-size: clamp(.95rem, 6vh, 1.8rem); padding: 4px 10px; }
+  .carte-haut { margin-bottom: 2px; }
+  .carte-haut .legende { font-size: .75rem; }
+}/* paysage : contrainte et lettres côte à côte pour gagner de la hauteur */
+@media (orientation: landscape) and (max-height: 560px) {
+  .vm-carte { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 8px 10px; }
+  .vm-carte .carte-haut { margin: 0; }
+  .vm-carte .carte-haut .legende { display: none; }
+  .vm-carte .carte-haut:not(:has(> :not(.legende))) { display: none; }
+  .vm-carte .contrainte { margin: 0; flex: 0 1 auto; }
+  .vm-carte .lettres { flex: none; }
+  .vm-carte .regles-carte { margin: 0; }
 }

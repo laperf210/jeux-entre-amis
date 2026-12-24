@@ -282,7 +282,7 @@ function htmlScores(L) {
   if (!L.length) return '<p class="muted">Aucun joueur pour l\'instant.</p>';
   // le moins de cartes en haut, puis par ordre alphabétique
   const tri = L.slice().sort((a, b) => a.cartes - b.cartes || a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' }));
-  return `<div class="tab-cartes">${tri.map((j) => `<div class="ligne-j"><span class="jn">${h(j.nom)}</span><b>${j.cartes}</b></div>`).join('')}</div>`;
+  return `<div class="tab-cartes" style="--rangs:${Math.ceil(tri.length / 2)}">${tri.map((j) => `<div class="ligne-j"><span class="jn">${h(j.nom)}</span><b>${j.cartes}</b></div>`).join('')}</div>`;
 }
 function htmlJoueurs() {
   if (!partie.joueurs.length) return MODE_LOCAL ? '<p class="muted">Ajoute le nom de chaque joueur :</p>' : '<p class="muted">Les joueurs apparaissent ici dès qu\'ils rejoignent la partie.</p>';
