@@ -26,8 +26,18 @@ const nomJ = (id) => joueur(id)?.nom || '?';
 function sauver() { ecrire(CLE, partie); versionLocale++; rendre(); synchroBientot(); }
 
 /* ---------------- déroulement ---------------- */
-function nouvelleManche(compter = true) {
-  const actifs = partie.joueurs.filter((j) => MODE_LOCAL || !j.tel || enLigne(j)).map((j) => j.id);
+// ex-aequo pour la victoire (le moins de cartes) : ids, ou null s'il y a un seul gagnant
+// « apres » = cartes ajoutées par la manche en cours (pour savoir à l'avance s'il faudra départager)
+function exAequo(apres = {}) {
+  const J = partie.joueurs.map((j) => ({ id: j.id, c: j.cartes + (apres[j.id] || 0) }));
+  if (J.length < 2) return null;
+  const min = Math.min(...J.map((j) => j.c));
+  const t = J.filter((j) => j.c === min).map((j) => j.id);
+  return t.length > 1 ? t : null;
+}
+const ajoutsManche = (m) => { const a = {}; if (m && m.phase === 'fin') for (const p of perdants(m)) a[p] = m.pile; return a; };
+function nouvelleManche(compter = true, departage = null) {
+  const actifs = departage || partie.joueurs.filter((j) => MODE_LOCAL || !j.tel || enLigne(j)).map((j) => j.id);
   if (!actifs.length) { alert('Aucun joueur connecté pour l\'instant.'); return; }
   if (compter) partie.numero++;
   const carte = nouvelleCarte(partie.contraintes ?? 2);
@@ -35,7 +45,7 @@ function nouvelleManche(compter = true) {
   const debut = maintenant() + DECOMPTE;
   partie.n++;
   partie.manche = { n: partie.n, numero: partie.numero, carte, phase: 'decompte', debut, duree, fin: debut + duree * 1000,
-    actifs, pile: nbLettres(carte), trouves: [], refuses: [], timeout: false };
+    actifs, pile: nbLettres(carte), trouves: [], refuses: [], timeout: false, departage: !!departage };
   sauver();
 }
 const valides = (m) => m.trouves.filter((t) => !m.refuses.includes(t.pid));
@@ -65,7 +75,12 @@ function suivante() {
     for (const p of perdants(m)) { const j = joueur(p); if (j) j.cartes += m.pile; }
     partie.historique.push({ numero: m.numero, perdants: perdants(m), pile: m.pile });
   }
-  if (partie.numero >= partie.manches) { partie.fini = true; partie.manche = null; sauver(); return; }
+  if (partie.numero >= partie.manches) {
+    // ex-aequo en tête : tour de départage entre eux seuls, jusqu'à ce qu'il n'en reste qu'un
+    const t = exAequo();
+    if (t) { nouvelleManche(true, t); return; }
+    partie.fini = true; partie.manche = null; sauver(); return;
+  }
   nouvelleManche();
 }
 function refuser(pid) {
@@ -153,7 +168,7 @@ function etatPublic() {
   const m = partie.manche;
   let pm = null;
   if (m) {
-    pm = { n: m.n, numero: m.numero, phase: m.phase, debut: m.debut, fin: m.fin, pause: m.pause || null, duree: m.duree, actifs: m.actifs, pile: m.pile,
+    pm = { n: m.n, numero: m.numero, departage: !!m.departage, phase: m.phase, debut: m.debut, fin: m.fin, pause: m.pause || null, duree: m.duree, actifs: m.actifs, pile: m.pile,
       trouves: m.trouves.map(({ pid, mot }) => ({ pid, mot })), refuses: m.refuses };
     if (m.phase !== 'decompte') pm.carte = m.carte;  // la carte n'est montrée qu'après le 3-2-1
     if (m.phase === 'fin') { pm.perdants = perdants(m); pm.timeout = m.timeout; }
@@ -252,7 +267,7 @@ function htmlJeu() {
     return `<div class="vide"><div class="gros-ico">⚡</div><h2>${partie.manches} tours à jouer</h2><p>${MODE_LOCAL ? 'Posez le téléphone au milieu de la table et lancez le premier tour : le premier qui crie un mot valable touche son nom.' : 'Quand tout le monde a rejoint, lance le premier tour : les lettres apparaissent sur tous les écrans après un 3-2-1.'}</p>
       <div class="boutons centre"><button class="btn principal gros" data-a="suivante">▶ Premier tour</button></div></div>`;
   }
-  let s = `<div class="tour"><span class="pastille" style="--c:#5f3dc4">Tour ${m.numero} / ${partie.manches}</span><span class="pile">🃏 En jeu : <b>${m.pile} carte${m.pile > 1 ? 's' : ''}</b></span>${m.phase === 'jeu' ? '<span id="chrono" class="chrono"></span>' : ''}</div>`;
+  let s = `<div class="tour">${m.departage ? `<span class="pastille" style="--c:#e8590c">⚔️ Départage : ${m.actifs.map((p) => h(nomJ(p))).join(' · ')}</span>` : `<span class="pastille" style="--c:#5f3dc4">Tour ${m.numero} / ${partie.manches}</span>`}<span class="pile">🃏 En jeu : <b>${m.pile} carte${m.pile > 1 ? 's' : ''}</b></span>${m.phase === 'jeu' ? '<span id="chrono" class="chrono"></span>' : ''}</div>`;
   if (m.phase === 'decompte') return s + '<div class="decompte" id="decompte">3</div>';
   s += carteHtml(m.carte);
   if (m.phase === 'jeu') {
@@ -274,7 +289,7 @@ function htmlJeu() {
     ? `<div class="ramasse">🃏 ${perd.map((p) => h(nomJ(p))).join(', ')} ramasse${perd.length > 1 ? 'nt' : ''} ${m.pile} carte${m.pile > 1 ? 's' : ''}${m.refuses.length ? ' (mot refusé)' : m.timeout ? ' (temps écoulé)' : ''} !</div>`
     : `<div class="ramasse personne">${m.trouves.length ? '👍 Personne ne ramasse' : '🤷 Carte impossible : personne ne ramasse'}</div>`;
   s += `<p class="encore">${MODE_LOCAL ? 'Une erreur ? Touche un nom ou une ✗ pour corriger avant de passer à la suite.' : 'Un mot inventé ou hors thème ? Touche ✗ : son auteur ramasse à la place.'}</p>
-    <div class="boutons centre"><button class="btn principal gros" data-a="suivante">${m.numero >= partie.manches ? '🏁 Voir les résultats' : '▶ Tour suivant'}</button></div>`;
+    <div class="boutons centre"><button class="btn principal gros" data-a="suivante">${m.numero < partie.manches ? '▶ Tour suivant' : exAequo(ajoutsManche(m)) ? '⚔️ Ex-aequo : tour de départage' : '🏁 Voir les résultats'}</button></div>`;
   return s;
 }
 
@@ -366,7 +381,7 @@ const actions = {
   creer: () => creerPartie(),
   retour: () => { enConfig = false; rendre(); },
   suivante,
-  passer: () => { if (confirm('Changer de carte sans pénalité ?')) nouvelleManche(false); },
+  passer: () => { if (confirm('Changer de carte sans pénalité ?')) nouvelleManche(false, partie.manche?.departage ? partie.manche.actifs : null); },
   refuser: (b) => refuser(b.dataset.pid),
   accepter: (b) => accepter(b.dataset.pid),
   oral: (b) => trouveOral(b.dataset.pid),
