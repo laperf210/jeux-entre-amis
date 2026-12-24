@@ -135,4 +135,16 @@
   .vm-carte .contrainte { margin: 0; flex: 0 1 auto; }
   .vm-carte .lettres { flex: none; }
   .vm-carte .regles-carte { margin: 0; }
+}/* paysage : scores sur une colonne, de la même hauteur que la zone de jeu ; carte blanche de taille fixe */
+@media (orientation: landscape) and (max-height: 560px) {
+  .grille > div:last-child { display: flex; flex-direction: column; }
+  .grille > div:last-child > .carte:first-child { flex: 0 0 100%; display: flex; flex-direction: column; margin-bottom: 8px; }
+  #scores { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .tab-cartes { display: flex; flex-direction: column; flex: 1; gap: 3px; }
+  .tab-cartes .ligne-j { flex: 1 1 0; min-height: 0; max-height: 46px; padding: 0 10px; font-size: clamp(.8rem, 4vh, 1.1rem); }
+  .vm-carte { flex-direction: column; flex-wrap: nowrap; justify-content: center; min-height: 32vh; }
+}@media (orientation: landscape) and (max-height: 560px) {
+  #jeu { box-sizing: border-box; }
+  .grille > div { scrollbar-width: none; }
+  .grille > div::-webkit-scrollbar { display: none; }
 }
