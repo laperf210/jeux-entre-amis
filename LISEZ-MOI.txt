@@ -1,4 +1,4 @@
-﻿QUIZ PARTY - mode d'emploi
+QUIZ PARTY - mode d'emploi
 ==========================
 
 1. Sur le PC : double-cliquer sur « Lancer le quiz.bat ».
@@ -114,4 +114,4 @@ JEUX SOLO (1 joueur)
 - Flèches : touchez les flèches pour les faire sortir de la grille ; si une autre flèche bloque,
   on perd un cœur. Niveaux de plus en plus grands, murs à partir du niveau 12, 3 indices par niveau.
 - Flèches Zigzag : de longues flèches forment un dessin, à vider dans le bon ordre.
-  Facile (3 cœurs), Intermédiaire (2 cœurs) ou Pro (1 cœur).
+  Facile (3 cœurs), Intermédiaire (2 cœurs) ou Pro (1 cœur). Miroirs, glace et cadenas ; un tableau géant tous les 5 niveaux.

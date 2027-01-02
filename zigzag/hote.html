@@ -27,6 +27,8 @@
       </div>
       <div class="zone-plateau">
         <svg id="plateau" class="plateau" role="img" aria-label="Grille de flèches"></svg>
+        <div id="info" class="info" role="status" hidden></div>
+        <div class="zooms"><button data-a="plus" aria-label="Zoomer">+</button><button data-a="moins" aria-label="Dézoomer">−</button><button data-a="tout" aria-label="Voir tout le dessin">⤢</button></div>
         <div id="fin" class="fin" hidden></div>
       </div>
       <div class="outils">
@@ -36,10 +38,12 @@
       </div>
     </section>
   </main>
+  <div id="attente" class="attente" hidden>Je prépare le dessin…</div>
   <div id="modale" class="modale" hidden><div class="boite"></div></div>
 
   <script src="../commun.js"></script>
   <script src="formes.js"></script>
+  <script src="formes2.js"></script>
   <script src="jeu.js"></script>
 </body>
 </html>
